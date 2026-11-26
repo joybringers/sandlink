@@ -1,322 +1,163 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Users, Package, AlertCircle, TrendingUp,
-  Eye, ChevronRight, Shield,
-  LayoutDashboard, List, Settings, FileText,
-  BarChart3, ClipboardList, Wallet, CheckCircle2
+  Package, AlertTriangle, Shield, Users,
+  FileText, Truck, TrendingUp, ChevronRight, Clock
 } from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
 
-export const metadata: Metadata = { title: "Admin console" };
+export const metadata: Metadata = { title: "Admin" };
 
 const STATS = [
-  { label: "Sellers to verify",  value: "4",        change: "+2 today",    Icon: Users,      color: "text-orange-600 bg-orange-50",  href: "/admin/sellers" },
-  { label: "Open disputes",       value: "2",        change: "1 urgent",    Icon: AlertCircle, color: "text-danger bg-red-50",        href: "/admin/disputes" },
-  { label: "Orders today",        value: "19",       change: "₦387,000",   Icon: Package,    color: "text-river bg-river-50",        href: "/admin/orders" },
-  { label: "Payouts pending",     value: "₦84,500", change: "3 orders",    Icon: TrendingUp, color: "text-success bg-green-50",      href: "/admin/payouts" },
-];
-
-const SELLER_QUEUE = [
-  { name: "Ugwu Sand & Gravel",  lga: "Ishielu",  wait: "2h",   docs: 3, urgent: false },
-  { name: "Ikenna Enterprises",  lga: "Ikwo",     wait: "5h",   docs: 2, urgent: false },
-  { name: "Mama Chioma Sand",    lga: "Ebonyi",   wait: "23h",  docs: 2, urgent: true  },
-  { name: "Ezeocha Quarry",      lga: "Afikpo N", wait: "1d2h", docs: 4, urgent: true  },
-];
-
-const OPEN_DISPUTES = [
-  {
-    id: "DSP-00031",
-    orderId: "SL-2026-00799",
-    type: "No delivery",
-    opened: "3h ago",
-    value: "₦42,000",
-    urgent: false,
-    deadline: null,
-  },
-  {
-    id: "DSP-00030",
-    orderId: "SL-2026-00781",
-    type: "Short load",
-    opened: "1d 6h ago",
-    value: "₦18,500",
-    urgent: true,
-    deadline: "10h left",
-  },
-];
-
-const RECENT_ORDERS = [
-  { id: "SL-2026-00847", buyer: "Abakaliki", seller: "Obinna Sand", status: "Waiting",  amount: "₦21,000" },
-  { id: "SL-2026-00846", buyer: "Izzi",      seller: "Eze Quarry",  status: "On way",   amount: "₦32,000" },
-  { id: "SL-2026-00845", buyer: "Ikwo",      seller: "Obinna Sand", status: "Done",     amount: "₦18,500" },
-  { id: "SL-2026-00844", buyer: "Abakaliki", seller: "Chukwu Sand", status: "Refunded", amount: "₦14,000" },
-];
-
-const STATUS_STYLES: Record<string, string> = {
-  "Waiting":  "badge-orange",
-  "On way":   "badge-blue",
-  "Done":     "badge-green",
-  "Refunded": "badge-gray",
-  "Dispute":  "badge-red",
-};
-
-const SIDEBAR_NAV = [
-  { href: "/admin",          label: "Dashboard",   Icon: LayoutDashboard, badge: null, active: true },
-  { href: "/admin/sellers",  label: "Sellers",     Icon: Users,           badge: "4",  active: false },
-  { href: "/admin/orders",   label: "Orders",      Icon: Package,         badge: null, active: false },
-  { href: "/admin/disputes", label: "Disputes",    Icon: AlertCircle,     badge: "2",  active: false },
-  { href: "/admin/payouts",  label: "Payouts",     Icon: Wallet,          badge: null, active: false },
-  { href: "/admin/listings", label: "Listings",    Icon: ClipboardList,   badge: null, active: false },
-  { href: "/admin/settings", label: "Settings",    Icon: Settings,        badge: null, active: false },
-  { href: "/admin/audit",    label: "Audit log",   Icon: FileText,        badge: null, active: false },
+  { label: "Active orders",         value: 14,  color: "text-river",   href: "/admin/orders"   },
+  { label: "Open disputes",         value: 3,   color: "text-amber-500", href: "/admin/disputes" },
+  { label: "Pending verifications", value: 7,   color: "text-danger",  href: "/admin/sellers"  },
+  { label: "Drivers on delivery",   value: 9,   color: "text-success", href: "/admin/drivers"  },
 ];
 
 const QUICK_LINKS = [
-  { href: "/admin/settings", label: "Settings & rules", Icon: Settings },
-  { href: "/admin/listings", label: "Review listings",  Icon: List },
-  { href: "/admin/audit",    label: "Audit log",        Icon: FileText },
-  { href: "/admin/reports",  label: "Weekly report",    Icon: BarChart3 },
+  { label: "Orders",          sub: "Track all active orders",         Icon: Package,       href: "/admin/orders",   badge: 14, badgeType: "blue" as const },
+  { label: "Disputes",        sub: "Review open buyer disputes",      Icon: AlertTriangle, href: "/admin/disputes", badge: 3,  badgeType: "orange" as const },
+  { label: "Seller verify",   sub: "Approve pending seller accounts", Icon: Shield,        href: "/admin/sellers",  badge: 7,  badgeType: "red" as const },
+  { label: "Drivers",         sub: "Manage and track drivers",        Icon: Truck,         href: "/admin/drivers",  badge: 0,  badgeType: "blue" as const },
+  { label: "Field reports",   sub: "Review agent submissions",        Icon: FileText,      href: "/admin/reports",  badge: 2,  badgeType: "red" as const },
+  { label: "Settings",        sub: "Commission, hours, SMS config",   Icon: TrendingUp,    href: "/admin/settings", badge: 0,  badgeType: "blue" as const },
 ];
+
+const ACTIVITY = [
+  { time: "2 min ago",  text: "New order SL-2026-00848 placed — Nnamdi Ezenwachi",      type: "order" },
+  { time: "14 min ago", text: "Seller verification submitted — Grace Obi Sand Supplies", type: "verify" },
+  { time: "1 hr ago",   text: "Dispute opened on SL-2026-00812 — Emeka Okafor",          type: "dispute" },
+  { time: "2 hr ago",   text: "Driver Chinedu Eze suspended — complaint received",        type: "driver" },
+  { time: "3 hr ago",   text: "Agent report RPT-0040 submitted — Adaeze Offor",           type: "report" },
+];
+
+const BADGE_CLASS: Record<string, string> = {
+  blue: "badge-blue", orange: "badge-orange", red: "badge-red",
+};
 
 export default function AdminDashboardPage() {
   return (
-    <div className="min-h-screen flex bg-ink-100/40">
+    <div className="min-h-screen flex flex-col bg-cream">
 
-      {/* Sidebar */}
-      <aside className="hidden lg:flex w-64 flex-col bg-river min-h-screen sticky top-0">
-        <div className="p-6 border-b border-river-800">
-          <Logo size="md" variant="light" />
-          <span className="mt-2 text-xs text-river-300 font-medium block">Admin console</span>
-        </div>
-        <nav className="flex-1 p-4 space-y-1">
-          {SIDEBAR_NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-fast ${
-                n.active
-                  ? "bg-white/15 text-white"
-                  : "text-river-200 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <n.Icon size={18} strokeWidth={n.active ? 2.5 : 2} />
-              <span className="flex-1">{n.label}</span>
-              {n.badge && (
-                <span className="bg-danger text-white text-xs font-bold px-2 py-0.5 rounded-full">
-                  {n.badge}
-                </span>
-              )}
+      {/* Top bar */}
+      <header className="sticky top-0 z-40 bg-river">
+        <div className="page-wrapper flex items-center justify-between h-16">
+          <div>
+            <p className="text-river-100 text-xs font-semibold uppercase tracking-wider">Admin</p>
+            <h1 className="text-white text-lg font-bold leading-tight">SandLink Operations</h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link href="/admin/reports" className="relative">
+              <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center">
+                <FileText size={18} className="text-white" />
+              </div>
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full flex items-center justify-center text-white text-[10px] font-bold">2</span>
             </Link>
-          ))}
-        </nav>
-        <div className="p-4 border-t border-river-800">
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-river-800/50">
-            <div className="w-8 h-8 rounded-full bg-river-300 flex items-center justify-center text-sm font-bold text-river-900">
-              A
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white">Admin</p>
-              <p className="text-xs text-river-300">SandLink staff</p>
-            </div>
           </div>
         </div>
-      </aside>
+      </header>
 
-      {/* Main content */}
-      <div className="flex-1 flex flex-col">
+      <main className="flex-1 px-4 py-6 pb-16">
+        <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
-        {/* Top bar */}
-        <header className="bg-white border-b border-ink-200/40 px-6 py-4 flex items-center justify-between sticky top-0 z-30">
-          <div className="lg:hidden">
-            <Logo size="sm" />
-          </div>
-          <h1 className="text-xl font-bold text-ink hidden lg:block">Dashboard</h1>
-          <div className="flex items-center gap-3 ml-auto">
-            <Link
-              href="/admin/place-order"
-              className="h-10 px-5 bg-river text-white text-sm font-semibold rounded-xl
-                         flex items-center gap-2 hover:bg-river-800 transition-fast"
-            >
-              Place order for caller
-            </Link>
-            <button className="h-10 w-10 bg-ink-100 rounded-xl flex items-center justify-center hover:bg-ink-200 transition-fast">
-              <Shield size={18} className="text-ink-600" />
-            </button>
-          </div>
-        </header>
-
-        <main className="flex-1 p-6 space-y-6">
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+          {/* Stats grid */}
+          <div className="grid grid-cols-2 gap-3">
             {STATS.map((s) => (
               <Link key={s.label} href={s.href} className="card-hover p-5">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${s.color}`}>
-                  <s.Icon size={20} />
-                </div>
-                <p className="text-2xl font-bold text-ink">{s.value}</p>
-                <p className="text-sm text-ink-500 mt-0.5">{s.label}</p>
-                <p className="text-xs text-ink-400 mt-1">{s.change}</p>
+                <p className={`text-3xl font-black ${s.color}`}>{s.value}</p>
+                <p className="text-xs text-ink-500 mt-1 leading-tight">{s.label}</p>
               </Link>
             ))}
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-
-            {/* Seller verification queue */}
-            <div className="card overflow-hidden">
-              <div className="px-6 py-4 border-b border-ink-100 flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-bold text-ink">Seller verification queue</h2>
-                  <p className="text-sm text-ink-500">Target: check within 1 working day</p>
-                </div>
-                <Link href="/admin/sellers" className="text-sm font-semibold text-river hover:underline">
-                  View all
-                </Link>
-              </div>
-              <div className="divide-y divide-ink-100">
-                {SELLER_QUEUE.map((s) => (
-                  <Link
-                    key={s.name}
-                    href={`/admin/sellers/verify?name=${encodeURIComponent(s.name)}`}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-ink-50 transition-fast"
-                  >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      s.urgent ? "bg-red-100" : "bg-river-50"
-                    }`}>
-                      <Users size={18} className={s.urgent ? "text-danger" : "text-river"} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-base font-semibold text-ink truncate">{s.name}</p>
-                        {s.urgent && <span className="badge-red flex-shrink-0">Overdue</span>}
-                      </div>
-                      <p className="text-sm text-ink-500">
-                        {s.lga} LGA &middot; {s.docs} documents
-                      </p>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <p className="text-sm font-medium text-ink-600">{s.wait}</p>
-                      <p className="text-xs text-ink-400">waiting</p>
-                    </div>
-                    <ChevronRight size={16} className="text-ink-300" />
-                  </Link>
-                ))}
-              </div>
+          {/* Revenue today */}
+          <div className="card p-5 flex items-center gap-4">
+            <div className="w-12 h-12 bg-river-50 rounded-2xl flex items-center justify-center flex-shrink-0">
+              <TrendingUp size={22} className="text-river" />
             </div>
-
-            {/* Open disputes */}
-            <div className="card overflow-hidden">
-              <div className="px-6 py-4 border-b border-ink-100 flex items-center justify-between">
-                <div>
-                  <h2 className="text-lg font-bold text-ink">Open disputes</h2>
-                  <p className="text-sm text-ink-500">Target: decide within 2 working days</p>
-                </div>
-                <Link href="/admin/disputes" className="text-sm font-semibold text-river hover:underline">
-                  View all
-                </Link>
-              </div>
-              <div className="divide-y divide-ink-100">
-                {OPEN_DISPUTES.map((d) => (
-                  <Link
-                    key={d.id}
-                    href={`/admin/disputes/${d.id}`}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-ink-50 transition-fast"
-                  >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      d.urgent ? "bg-red-100" : "bg-orange-50"
-                    }`}>
-                      <AlertCircle size={18} className={d.urgent ? "text-danger" : "text-orange-500"} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-base font-semibold text-ink">{d.id}</p>
-                        {d.urgent && <span className="badge-red flex-shrink-0">Urgent</span>}
-                      </div>
-                      <p className="text-sm text-ink-500">
-                        {d.orderId} &middot; {d.type}
-                      </p>
-                    </div>
-                    <div className="text-right flex-shrink-0">
-                      <p className="text-sm font-medium text-ink">{d.value}</p>
-                      <p className={`text-xs ${d.urgent ? "text-danger font-semibold" : "text-ink-400"}`}>
-                        {d.urgent ? d.deadline : d.opened}
-                      </p>
-                    </div>
-                    <ChevronRight size={16} className="text-ink-300" />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Recent orders table */}
-          <div className="card overflow-hidden">
-            <div className="px-6 py-4 border-b border-ink-100 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-ink">Recent orders</h2>
-              <div className="flex items-center gap-3">
-                <Link href="/admin/orders" className="text-sm font-semibold text-river hover:underline">
-                  View all
-                </Link>
-                <button className="h-9 px-4 bg-ink-100 text-ink-600 text-sm font-medium rounded-xl hover:bg-ink-200 transition-fast">
-                  Export CSV
-                </button>
-              </div>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-ink-50 border-b border-ink-100">
-                    {["Order", "Buyer", "Seller", "Amount", "Status", "Actions"].map((h) => (
-                      <th
-                        key={h}
-                        className="px-6 py-3 text-left text-xs font-semibold text-ink-500 uppercase tracking-wide"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-100">
-                  {RECENT_ORDERS.map((o) => (
-                    <tr key={o.id} className="hover:bg-ink-50 transition-fast">
-                      <td className="px-6 py-4 font-mono text-sm font-medium text-river">{o.id}</td>
-                      <td className="px-6 py-4 text-ink">{o.buyer}</td>
-                      <td className="px-6 py-4 text-ink">{o.seller}</td>
-                      <td className="px-6 py-4 font-semibold text-ink">{o.amount}</td>
-                      <td className="px-6 py-4">
-                        <span className={STATUS_STYLES[o.status] ?? "badge-gray"}>{o.status}</span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <Link
-                          href={`/admin/orders/${o.id}`}
-                          className="flex items-center gap-1 text-river hover:underline font-medium"
-                        >
-                          <Eye size={14} />
-                          View
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="flex-1">
+              <p className="text-xs text-ink-400 font-semibold uppercase tracking-wide">Revenue today</p>
+              <p className="text-2xl font-black text-ink mt-0.5">₦294,000</p>
+              <p className="text-xs text-success mt-0.5">Platform fees: ₦17,640 · 14 orders</p>
             </div>
           </div>
 
           {/* Quick links */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {QUICK_LINKS.map((q) => (
-              <Link key={q.href} href={q.href} className="card-hover flex items-center gap-3 p-4">
-                <div className="w-9 h-9 rounded-xl bg-river-50 flex items-center justify-center flex-shrink-0">
-                  <q.Icon size={18} className="text-river" />
-                </div>
-                <span className="text-sm font-semibold text-ink">{q.label}</span>
-              </Link>
-            ))}
+          <section>
+            <h2 className="text-base font-bold text-ink mb-3">Manage</h2>
+            <div className="card overflow-hidden divide-y divide-ink-100">
+              {QUICK_LINKS.map((l) => (
+                <Link
+                  key={l.label}
+                  href={l.href}
+                  className="flex items-center gap-3 px-5 py-4 hover:bg-ink-50 transition-fast"
+                >
+                  <div className="w-9 h-9 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <l.Icon size={16} className="text-river" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-bold text-ink">{l.label}</p>
+                    <p className="text-xs text-ink-400 mt-0.5">{l.sub}</p>
+                  </div>
+                  {l.badge > 0 && (
+                    <span className={BADGE_CLASS[l.badgeType]}>{l.badge}</span>
+                  )}
+                  <ChevronRight size={15} className="text-ink-300 flex-shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* Recent activity */}
+          <section>
+            <h2 className="text-base font-bold text-ink mb-3">Recent activity</h2>
+            <div className="card p-5">
+              <div className="relative pl-5 space-y-5">
+                <div className="absolute left-1.5 top-2 bottom-2 w-px bg-ink-100" />
+                {ACTIVITY.map((a, i) => (
+                  <div key={i} className="relative">
+                    <div className="absolute -left-5 top-1 w-2.5 h-2.5 rounded-full bg-white border-2 border-river" />
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <Clock size={11} className="text-ink-400" />
+                      <p className="text-xs text-ink-400">{a.time}</p>
+                    </div>
+                    <p className="text-sm text-ink leading-snug">{a.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Users summary */}
+          <div className="card overflow-hidden">
+            <div className="px-5 py-4 border-b border-ink-100 flex items-center gap-2">
+              <Users size={16} className="text-river" />
+              <h2 className="text-base font-bold text-ink">Users</h2>
+            </div>
+            <div className="divide-y divide-ink-100">
+              {[
+                { label: "Verified sellers",      value: 23, href: "/admin/sellers" },
+                { label: "Registered drivers",    value: 18, href: "/admin/drivers" },
+                { label: "Registered buyers",     value: 341, href: "#" },
+              ].map((u) => (
+                <Link
+                  key={u.label}
+                  href={u.href}
+                  className="px-5 py-3.5 flex items-center justify-between hover:bg-ink-50 transition-fast"
+                >
+                  <span className="text-sm text-ink-600">{u.label}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-ink">{u.value}</span>
+                    <ChevronRight size={14} className="text-ink-300" />
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
 
-        </main>
-      </div>
+        </div>
+      </main>
+
     </div>
   );
 }

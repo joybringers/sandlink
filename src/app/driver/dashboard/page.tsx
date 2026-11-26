@@ -1,179 +1,238 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Truck, MapPin, Phone, ChevronRight, Clock,
-  CheckCircle2, Package, User, LogOut, AlertCircle
+  Truck, Package, CheckCircle2, Wallet, User,
+  MapPin, Clock, ChevronRight, Bell, AlertCircle
 } from "lucide-react";
-import { OrderSteps } from "@/components/ui/OrderSteps";
 
 export const metadata: Metadata = { title: "Driver dashboard" };
 
-const ACTIVE_DELIVERY = {
+function fmt(n: number) {
+  return "₦" + n.toLocaleString("en-NG");
+}
+
+const ACTIVE_JOB = {
   orderId: "SL-2026-00847",
-  sand: "Sharp Sand",
+  sand: "Sharp Sand · 1×5T",
+  pickup: "Obinna Sand Supplies, Ogoja Rd, Abakaliki",
+  dropoff: "14 Station Rd, GRA, Abakaliki",
+  lga: "Abakaliki",
+  earnings: 1400,
+  status: "on_way" as const,
+  statusLabel: "En route to buyer",
   buyer: "Nnamdi Ezenwachi",
-  buyerPhone: "+234 807 XXX XXXX",
-  address: "Kpirikpiri, Abakaliki — opposite the market, blue gate",
-  slot: "Morning · 08:00–12:00",
-  loads: 1,
-  truckSize: "5T",
+  buyerPhone: "+234 802 XXX XXXX",
 };
 
-const PAST_DELIVERIES = [
-  { id: "SL-2026-00799", sand: "Plaster Sand", buyer: "Chukwuemeka Sand", date: "14 Nov", status: "done" },
-  { id: "SL-2026-00744", sand: "Sharp Sand",   buyer: "Obinna Sand",      date: "05 Nov", status: "done" },
-  { id: "SL-2026-00681", sand: "Filling Sand", buyer: "Nwosu Building",   date: "28 Oct", status: "done" },
+const AVAILABLE_JOBS: {
+  orderId: string;
+  sand: string;
+  pickup: string;
+  dropoff: string;
+  lga: string;
+  earnings: number;
+  slot: string;
+}[] = [
+  {
+    orderId: "SL-2026-00849",
+    sand: "Plaster Sand · 1×5T",
+    pickup: "Nwosu Building Materials, Ogoja Rd",
+    dropoff: "Enugu Rd, Abakaliki",
+    lga: "Abakaliki",
+    earnings: 1400,
+    slot: "Wed 19 Nov · AM",
+  },
 ];
 
 export default function DriverDashboardPage() {
+  const isOnline = true;
+  const hasActiveJob = true;
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
 
-      {/* Header */}
+      {/* River header */}
       <header className="bg-river px-4 pt-10 pb-6">
-        <div className="page-wrapper max-w-sm mx-auto">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-river-100 text-sm font-medium">Good morning</p>
-              <h1 className="text-white text-2xl font-bold mt-0.5">Emmanuel Nworie</h1>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-river-700 flex items-center justify-center">
-              <Truck size={22} className="text-white" />
+        <div className="page-wrapper max-w-2xl mx-auto flex items-start justify-between gap-3">
+          <div>
+            <p className="text-river-100 text-xs font-semibold uppercase tracking-wider">Driver</p>
+            <h1 className="text-white text-xl font-bold mt-0.5">Chukwuemeka Eze</h1>
+            <div className="flex items-center gap-2 mt-2">
+              <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-green-400" : "bg-ink-300"}`} />
+              <span className="text-sm text-river-100 font-semibold">
+                {isOnline ? "Online" : "Offline"}
+              </span>
             </div>
           </div>
+          <Link href="/notifications" className="mt-1">
+            <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center">
+              <Bell size={18} className="text-white" />
+            </div>
+          </Link>
+        </div>
 
-          <div className="mt-5 grid grid-cols-3 gap-3">
-            {[
-              { label: "Today", value: "1" },
-              { label: "This week", value: "4" },
-              { label: "This month", value: "19" },
-            ].map((s) => (
-              <div key={s.label} className="bg-river-700/60 rounded-2xl p-3 text-center">
-                <p className="text-white text-xl font-bold">{s.value}</p>
-                <p className="text-river-200 text-xs mt-0.5">{s.label}</p>
-              </div>
-            ))}
-          </div>
+        {/* Today stats */}
+        <div className="page-wrapper max-w-2xl mx-auto mt-5 grid grid-cols-3 gap-3">
+          {[
+            { label: "Today",        value: "2",        sub: "deliveries" },
+            { label: "Today",        value: fmt(2800),  sub: "earnings" },
+            { label: "This month",   value: fmt(14000), sub: "earnings" },
+          ].map((s, i) => (
+            <div key={i} className="bg-white/10 rounded-xl p-3 text-center">
+              <p className="text-white font-bold text-sm leading-tight">{s.value}</p>
+              <p className="text-river-200 text-xs mt-0.5">{s.sub}</p>
+            </div>
+          ))}
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 pb-24">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+      <main className="flex-1 px-4 py-6 pb-28 space-y-5">
+        <div className="page-wrapper max-w-2xl mx-auto space-y-5">
 
-          {/* Active delivery */}
-          <section>
-            <h2 className="text-lg font-bold text-ink mb-3">Active delivery</h2>
-            <div className="card overflow-hidden">
-              <div className="bg-river-50 px-5 py-3 border-b border-river-100">
-                <OrderSteps current="on_way" />
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex items-start gap-3">
+          {/* Active job */}
+          {hasActiveJob && (
+            <section>
+              <h2 className="text-base font-bold text-ink mb-3">Active delivery</h2>
+              <Link
+                href={`/driver/delivery/${ACTIVE_JOB.orderId}`}
+                className="card-hover block p-5"
+              >
+                <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Package size={18} className="text-river" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-ink-400">{ACTIVE_DELIVERY.orderId}</p>
-                    <p className="text-base font-bold text-ink">
-                      {ACTIVE_DELIVERY.sand} · {ACTIVE_DELIVERY.loads} &times; {ACTIVE_DELIVERY.truckSize}
-                    </p>
-                    <p className="text-sm text-ink-500 mt-0.5">{ACTIVE_DELIVERY.slot}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-ink-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <MapPin size={18} className="text-ink-400" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-ink-400">Drop-off</p>
-                    <p className="text-base font-semibold text-ink">{ACTIVE_DELIVERY.address}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-ink-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <User size={18} className="text-ink-400" />
+                    <Truck size={18} className="text-river" />
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs text-ink-400">Buyer</p>
-                    <p className="text-base font-semibold text-ink">{ACTIVE_DELIVERY.buyer}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-sm font-bold text-ink">{ACTIVE_JOB.orderId}</p>
+                      <span className="badge-blue">{ACTIVE_JOB.statusLabel}</span>
+                    </div>
+                    <p className="text-sm text-ink-500 mt-0.5">{ACTIVE_JOB.sand}</p>
                   </div>
-                  <a
-                    href={`tel:${ACTIVE_DELIVERY.buyerPhone}`}
-                    className="flex items-center gap-1.5 text-sm font-semibold text-river hover:underline"
-                  >
-                    <Phone size={14} />
-                    Call
-                  </a>
                 </div>
 
-                <Link href="/driver/delivery" className="btn-primary w-full">
-                  <Truck size={18} />
-                  Continue delivery
-                  <ChevronRight size={16} className="ml-auto" />
-                </Link>
-              </div>
-            </div>
-          </section>
-
-          {/* Notice */}
-          <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
-            <AlertCircle size={18} className="text-amber-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-semibold text-amber-800">Delivery window closes at 17:00</p>
-              <p className="text-sm text-amber-700">
-                If you cannot deliver today, call the operations line before 15:00.
-              </p>
-            </div>
-          </div>
-
-          {/* Past deliveries */}
-          <section>
-            <h2 className="text-lg font-bold text-ink mb-3">Recent deliveries</h2>
-            <div className="card divide-y divide-ink-100">
-              {PAST_DELIVERIES.map((d) => (
-                <div key={d.id} className="px-5 py-4 flex items-center gap-3">
-                  <div className="w-9 h-9 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <CheckCircle2 size={16} className="text-success" />
+                <div className="space-y-2.5">
+                  <div className="flex items-start gap-2.5">
+                    <div className="w-5 h-5 mt-0.5 flex-shrink-0 flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-river" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-ink-400">Pick up from</p>
+                      <p className="text-sm font-semibold text-ink">{ACTIVE_JOB.pickup}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-ink">{d.id}</p>
-                    <p className="text-xs text-ink-400">{d.sand} · {d.date}</p>
+                  <div className="flex items-start gap-2.5">
+                    <MapPin size={16} className="text-danger flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs text-ink-400">Deliver to</p>
+                      <p className="text-sm font-semibold text-ink">{ACTIVE_JOB.dropoff}</p>
+                    </div>
                   </div>
-                  <span className="badge-green text-xs">Done</span>
                 </div>
-              ))}
-            </div>
-          </section>
 
-          {/* Account links */}
-          <div className="card divide-y divide-ink-100">
-            {[
-              { href: "/help",    label: "Help & support",  Icon: Phone },
-              { href: "/sign-in", label: "Sign out",        Icon: LogOut },
-            ].map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="flex items-center gap-3 px-5 py-4 hover:bg-ink-50 transition-fast"
-              >
-                <l.Icon size={16} className="text-ink-400" />
-                <span className="text-base font-semibold text-ink flex-1">{l.label}</span>
-                <ChevronRight size={14} className="text-ink-300" />
+                <div className="mt-4 pt-4 border-t border-ink-100 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-ink-400">Your earnings</p>
+                    <p className="text-base font-bold text-success">{fmt(ACTIVE_JOB.earnings)}</p>
+                  </div>
+                  <ChevronRight size={15} className="text-ink-300" />
+                </div>
               </Link>
-            ))}
-          </div>
+            </section>
+          )}
 
-          <div className="flex items-center gap-2 justify-center">
-            <Clock size={14} className="text-ink-300" />
-            <p className="text-xs text-ink-400 text-center">
-              Deliveries are daytime only · 08:00 – 17:00
-            </p>
-          </div>
+          {/* Available jobs */}
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-base font-bold text-ink">Available jobs</h2>
+              <span className="badge-blue">{AVAILABLE_JOBS.length} new</span>
+            </div>
+
+            {AVAILABLE_JOBS.length === 0 ? (
+              <div className="card p-8 text-center">
+                <Package size={26} className="text-ink-200 mx-auto mb-3" />
+                <p className="text-sm font-semibold text-ink">No jobs available</p>
+                <p className="text-xs text-ink-400 mt-1">New jobs will appear here when sellers confirm orders.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {AVAILABLE_JOBS.map((j) => (
+                  <div key={j.orderId} className="card p-4">
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="w-10 h-10 bg-ink-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                        <Package size={18} className="text-ink-400" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold text-ink">{j.orderId}</p>
+                        <p className="text-sm text-ink-500 mt-0.5">{j.sand}</p>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-xs text-ink-400">
+                          <Clock size={11} />
+                          <span>{j.slot}</span>
+                          <span>·</span>
+                          <span>{j.lga}</span>
+                        </div>
+                      </div>
+                      <p className="text-base font-bold text-success flex-shrink-0">{fmt(j.earnings)}</p>
+                    </div>
+                    <div className="space-y-1.5 mb-4">
+                      <div className="flex items-start gap-2">
+                        <div className="w-4 mt-1 flex-shrink-0 flex items-center justify-center">
+                          <div className="w-1.5 h-1.5 rounded-full bg-river" />
+                        </div>
+                        <p className="text-xs text-ink-600">{j.pickup}</p>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <MapPin size={12} className="text-danger flex-shrink-0 mt-0.5" />
+                        <p className="text-xs text-ink-600">{j.dropoff}</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-3">
+                      <button className="flex-1 h-10 border border-ink-200 text-ink-600 font-semibold rounded-xl text-sm hover:bg-ink-50 transition-fast">
+                        Decline
+                      </button>
+                      <button className="flex-1 h-10 bg-river text-white font-semibold rounded-xl text-sm hover:bg-river-700 transition-fast">
+                        Accept job
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Offline warning */}
+          {!isOnline && (
+            <div className="flex items-center gap-3 p-4 rounded-2xl bg-ink-50 border border-ink-200">
+              <AlertCircle size={18} className="text-ink-400 flex-shrink-0" />
+              <p className="text-sm text-ink-600">You are offline. Toggle online above to receive new delivery jobs.</p>
+            </div>
+          )}
 
         </div>
       </main>
+
+      {/* Bottom nav */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60">
+        <div className="page-wrapper max-w-2xl mx-auto flex">
+          {[
+            { href: "/driver/dashboard",   Icon: Truck,         label: "Home",      active: true  },
+            { href: "/driver/delivery/active", Icon: Package,   label: "Delivery",  active: false },
+            { href: "/driver/deliveries",  Icon: CheckCircle2,  label: "History",   active: false },
+            { href: "/driver/earnings",    Icon: Wallet,        label: "Earnings",  active: false },
+            { href: "/driver/account",     Icon: User,          label: "Account",   active: false },
+          ].map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-fast ${
+                n.active ? "text-river" : "text-ink-400 hover:text-ink-600"
+              }`}
+            >
+              <n.Icon size={22} strokeWidth={n.active ? 2.5 : 2} />
+              {n.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
 
     </div>
   );

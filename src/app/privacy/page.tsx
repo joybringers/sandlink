@@ -1,79 +1,80 @@
 import type { Metadata } from "next";
-import { TopBar } from "@/components/ui/TopBar";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
-export const metadata: Metadata = { title: "Privacy notice" };
+export const metadata: Metadata = { title: "Privacy policy" };
 
 const SECTIONS = [
   {
-    heading: "1. Who we are",
-    body: `SandLink is a service operated by ELMORIL LTD. This notice explains how we collect, use, and protect your personal information when you use the SandLink app or website.`,
+    heading: "1. What data we collect",
+    body: "We collect your phone number, name (for sellers and drivers), delivery addresses, order history, and device identifiers. For sellers and drivers, we also collect business registration details and verification documents.",
   },
   {
-    heading: "2. Information we collect",
-    body: `We collect your name, phone number, and delivery address when you register or place an order. We also collect your order history, payment records, and any messages you send through the dispute system. Drivers and field agents provide their location during active deliveries.`,
+    heading: "2. How we use your data",
+    body: "We use your data to process orders, send SMS delivery codes and notifications, verify seller and driver identities, resolve disputes, and improve the SandLink platform.",
   },
   {
-    heading: "3. How we use your information",
-    body: `We use your information to process your orders, verify your identity, send SMS delivery codes and order updates, resolve disputes, and improve the platform. We do not sell your data to third parties.`,
+    heading: "3. SMS and notifications",
+    body: "By creating an account you consent to receive transactional SMS messages including order updates, delivery codes, and account alerts. You may not opt out of transactional messages without closing your account.",
   },
   {
-    heading: "4. SMS messages",
-    body: `By registering, you consent to receive transactional SMS messages including order confirmations, delivery codes, and payment links. You can opt out of marketing messages at any time by replying STOP to any marketing SMS.`,
+    heading: "4. Sharing your data",
+    body: "We share your phone number and delivery address with the seller and driver assigned to your order. We do not sell your data to third parties. We may share data with law enforcement where required by Nigerian law.",
   },
   {
     heading: "5. Payment data",
-    body: `Payments are processed by our licensed payment partner. We do not store your card details. We retain payment reference numbers and amounts for accounting and dispute resolution purposes.`,
+    body: "Payment is processed through our escrow partner. We do not store card or bank details. We retain transaction records for 7 years as required by Nigerian financial regulations.",
   },
   {
-    heading: "6. Document verification",
-    body: `Sellers and drivers submit identity and business documents during registration. These documents are stored securely and accessed only by authorised ELMORIL LTD staff and field agents conducting verification checks.`,
+    heading: "6. Data retention",
+    body: "We retain your account data for as long as your account is active. If you close your account, we retain anonymised transaction records for 7 years. You may request deletion of personal data by contacting support.",
   },
   {
-    heading: "7. How long we keep your data",
-    body: `We keep your account data for as long as your account is active, plus 2 years after closure for legal and accounting purposes. You may request deletion of your data at any time, subject to legal obligations.`,
+    heading: "7. Your rights",
+    body: "You have the right to access, correct, or request deletion of your personal data. Contact support@sandlink.ng to exercise these rights. We will respond within 30 days.",
   },
   {
-    heading: "8. Your rights",
-    body: `You have the right to access, correct, or delete the personal data we hold about you. Contact us at privacy@sandlink.ng to make a request. We will respond within 30 days.`,
+    heading: "8. Security",
+    body: "We use industry-standard encryption for data in transit and at rest. Access to personal data is restricted to authorised staff. We will notify you in the event of a data breach that affects your account.",
   },
   {
-    heading: "9. Security",
-    body: `We use industry-standard encryption for data in transit and at rest. We require all staff with access to personal data to follow strict access controls and confidentiality obligations.`,
+    heading: "9. Changes to this policy",
+    body: "We may update this policy at any time. We will notify you by SMS or in-app notice before changes take effect.",
   },
   {
-    heading: "10. Changes to this notice",
-    body: `We may update this notice when our practices change. We will notify you by SMS or in-app message before material changes take effect. The current version is always at this page.`,
+    heading: "10. Contact",
+    body: "For privacy-related questions, contact privacy@sandlink.ng or write to ELMORIL LTD, Abakaliki, Ebonyi State, Nigeria.",
   },
 ];
 
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <TopBar title="Privacy notice" back={{ href: "/account" }} />
+      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
+        <div className="page-wrapper flex items-center gap-3 h-16">
+          <Link href="/" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
+            <ArrowLeft size={20} />
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-base font-bold text-ink">Privacy policy</h1>
+          </div>
+        </div>
+      </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-2xl mx-auto">
-
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-ink">Privacy notice</h1>
-            <p className="text-sm text-ink-400 mt-1">Effective date: 1 November 2026</p>
-          </div>
-
-          <div className="space-y-8">
+        <div className="page-wrapper max-w-sm mx-auto">
+          <p className="text-xs text-ink-400 mb-6">Last updated: 18 November 2026</p>
+          <div className="space-y-6">
             {SECTIONS.map((s) => (
-              <section key={s.heading}>
-                <h2 className="text-lg font-bold text-ink mb-2">{s.heading}</h2>
-                <p className="text-base text-ink-700 leading-relaxed">{s.body}</p>
-              </section>
+              <div key={s.heading}>
+                <h2 className="text-sm font-bold text-ink mb-2">{s.heading}</h2>
+                <p className="text-sm text-ink-500 leading-relaxed">{s.body}</p>
+              </div>
             ))}
           </div>
-
-          <div className="mt-10 pt-8 border-t border-ink-100">
-            <p className="text-sm text-ink-400">
-              ELMORIL LTD &middot; privacy@sandlink.ng
-            </p>
+          <div className="mt-8 pt-6 border-t border-ink-100">
+            <p className="text-xs text-ink-400 text-center">ELMORIL LTD &nbsp;·&nbsp; RC 123456 &nbsp;·&nbsp; Abakaliki, Ebonyi State, Nigeria</p>
           </div>
-
         </div>
       </main>
     </div>

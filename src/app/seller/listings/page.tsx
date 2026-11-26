@@ -1,174 +1,137 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Plus, ChevronRight, TrendingUp, Package,
-  LayoutDashboard, List, Wallet, User
-} from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
+import { ArrowLeft, Plus, Mountain, Waves, Layers, ChevronRight, AlertCircle } from "lucide-react";
 
 export const metadata: Metadata = { title: "My listings" };
-
-const LISTINGS = [
-  {
-    id: "1",
-    name: "Sharp Sand (Quarry)",
-    sandType: "Sharp Sand",
-    price5T: 18500,
-    price10T: 32000,
-    stock: "Available",
-    orders: 142,
-    active: true,
-  },
-  {
-    id: "2",
-    name: "Plaster Sand",
-    sandType: "Plaster Sand",
-    price5T: 14000,
-    price10T: 24000,
-    stock: "Available",
-    orders: 54,
-    active: true,
-  },
-  {
-    id: "3",
-    name: "Filling Sand",
-    sandType: "Filling Sand",
-    price5T: null,
-    price10T: null,
-    stock: "On request",
-    orders: 23,
-    active: false,
-  },
-];
 
 function fmt(n: number) {
   return "₦" + n.toLocaleString("en-NG");
 }
 
-const NAV = [
-  { href: "/seller/dashboard", label: "Dashboard", Icon: LayoutDashboard, active: false },
-  { href: "/seller/orders",    label: "Orders",    Icon: Package,          active: false },
-  { href: "/seller/listings",  label: "Listings",  Icon: List,             active: true  },
-  { href: "/seller/payouts",   label: "Payouts",   Icon: Wallet,           active: false },
-  { href: "/seller/account",   label: "Account",   Icon: User,             active: false },
+type SandType = "sharp" | "plaster" | "filling";
+
+const SAND_META: Record<SandType, { label: string; igbo: string; Icon: typeof Mountain }> = {
+  sharp:   { label: "Sharp Sand",   igbo: "Nkume Oji",   Icon: Mountain },
+  plaster: { label: "Plaster Sand", igbo: "Nkume Ede",   Icon: Waves },
+  filling: { label: "Filling Sand", igbo: "Nkume Olu",   Icon: Layers },
+};
+
+const LISTINGS: {
+  id: string;
+  type: SandType;
+  price5t: number;
+  price10t: number;
+  ordersThisMonth: number;
+  available: boolean;
+}[] = [
+  { id: "sharp",   type: "sharp",   price5t: 21000, price10t: 36000, ordersThisMonth: 11, available: true  },
+  { id: "plaster", type: "plaster", price5t: 18000, price10t: 31000, ordersThisMonth: 7,  available: true  },
+  { id: "filling", type: "filling", price5t: 14000, price10t: 24000, ordersThisMonth: 0,  available: false },
 ];
 
 export default function SellerListingsPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream pb-24">
+    <div className="min-h-screen flex flex-col bg-cream">
 
       {/* Top bar */}
-      <header className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-ink-200/30">
-        <div className="page-wrapper flex items-center justify-between h-16">
-          <Logo size="sm" />
+      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
+        <div className="page-wrapper flex items-center gap-3 h-16">
+          <Link
+            href="/seller/dashboard"
+            className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast"
+          >
+            <ArrowLeft size={20} />
+            <span className="hidden sm:block">Dashboard</span>
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-base font-bold text-ink">My listings</h1>
+          </div>
           <Link
             href="/seller/listings/new"
-            className="flex items-center gap-2 h-10 px-5 bg-river text-white text-sm font-semibold rounded-xl hover:bg-river-800 transition-fast"
+            className="flex items-center gap-1.5 h-9 px-4 bg-river text-white text-sm font-semibold rounded-xl hover:bg-river-700 transition-fast"
           >
-            <Plus size={18} />
-            Add listing
+            <Plus size={15} />
+            Add
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6">
-        <div className="page-wrapper space-y-5">
+      <main className="flex-1 px-4 py-5 pb-16">
+        <div className="page-wrapper max-w-sm mx-auto space-y-4">
 
-          <div>
-            <h1 className="text-2xl font-bold text-ink">My listings</h1>
-            <p className="text-ink-500 text-sm mt-1">{LISTINGS.length} listings</p>
-          </div>
-
-          <div className="space-y-4">
-            {LISTINGS.map((l) => (
+          {/* Listings */}
+          {LISTINGS.map((l) => {
+            const meta = SAND_META[l.type];
+            const Icon = meta.Icon;
+            return (
               <Link
                 key={l.id}
-                href={`/seller/listings/${l.id}`}
-                className="card-hover block"
+                href={`/seller/listings/${l.id}/edit`}
+                className="card-hover flex items-stretch gap-0 overflow-hidden"
               >
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-2 mb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h2 className="text-lg font-bold text-ink">{l.name}</h2>
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-                          l.active ? "bg-green-100 text-green-700" : "bg-ink-100 text-ink-500"
-                        }`}>
-                          {l.active ? "Active" : "Paused"}
-                        </span>
+                {/* Left accent */}
+                <div className={`w-1.5 flex-shrink-0 ${l.available ? "bg-success" : "bg-ink-200"}`} />
+
+                <div className="flex items-start gap-4 p-4 flex-1">
+                  <div className="w-11 h-11 bg-river-50 rounded-2xl flex items-center justify-center flex-shrink-0">
+                    <Icon size={20} className="text-river" />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-bold text-ink">{meta.label}</p>
+                      <span className={l.available ? "badge-green" : "badge-gray"}>
+                        {l.available ? "Active" : "Paused"}
+                      </span>
+                    </div>
+                    <p className="text-xs text-ink-400 mt-0.5">{meta.igbo}</p>
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3">
+                      <div>
+                        <p className="text-xs text-ink-400">5T load</p>
+                        <p className="text-sm font-bold text-ink">{fmt(l.price5t)}</p>
                       </div>
-                      <p className="text-sm text-ink-500 mt-0.5">{l.sandType}</p>
-                    </div>
-                    <ChevronRight size={20} className="text-ink-300 flex-shrink-0 mt-1" />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div className="bg-ink-50 rounded-xl p-3">
-                      <p className="text-xs text-ink-400 mb-1">5 tonne truck</p>
-                      <p className="font-bold text-ink">
-                        {l.price5T ? fmt(l.price5T) : "On request"}
-                        {l.price5T && <span className="text-xs font-normal text-ink-400 ml-1">/ load</span>}
-                      </p>
-                    </div>
-                    <div className="bg-ink-50 rounded-xl p-3">
-                      <p className="text-xs text-ink-400 mb-1">10 tonne truck</p>
-                      <p className="font-bold text-ink">
-                        {l.price10T ? fmt(l.price10T) : "On request"}
-                        {l.price10T && <span className="text-xs font-normal text-ink-400 ml-1">/ load</span>}
-                      </p>
+                      <div>
+                        <p className="text-xs text-ink-400">10T load</p>
+                        <p className="text-sm font-bold text-ink">{fmt(l.price10t)}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-ink-400">This month</p>
+                        <p className="text-sm font-bold text-river">{l.ordersThisMonth} orders</p>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 mt-4 pt-4 border-t border-ink-100 text-sm text-ink-500">
-                    <div className="flex items-center gap-1.5">
-                      <Package size={14} />
-                      <span>{l.orders} orders</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <TrendingUp size={14} />
-                      <span>{l.stock}</span>
-                    </div>
-                  </div>
+                  <ChevronRight size={16} className="text-ink-300 flex-shrink-0 mt-1" />
                 </div>
               </Link>
-            ))}
-          </div>
+            );
+          })}
 
           {/* Add listing prompt */}
           <Link
             href="/seller/listings/new"
-            className="card border-2 border-dashed border-ink-200 p-6 flex flex-col items-center gap-3 text-center
-                       hover:border-river-300 hover:bg-river-50/30 transition-all"
+            className="flex items-center gap-3 p-4 rounded-2xl border-2 border-dashed border-ink-200 hover:border-river hover:bg-river-50/30 transition-fast"
           >
-            <div className="w-12 h-12 rounded-2xl bg-river-50 flex items-center justify-center">
-              <Plus size={24} className="text-river" />
+            <div className="w-11 h-11 bg-ink-50 rounded-2xl flex items-center justify-center flex-shrink-0">
+              <Plus size={20} className="text-ink-400" />
             </div>
             <div>
-              <p className="text-base font-bold text-ink">Add a new listing</p>
-              <p className="text-sm text-ink-500">List another sand type or quarry location</p>
+              <p className="text-sm font-bold text-ink">Add a sand type</p>
+              <p className="text-xs text-ink-400 mt-0.5">List another type of sand you sell.</p>
             </div>
           </Link>
 
+          {/* Info box */}
+          <div className="flex items-start gap-3 p-4 rounded-2xl bg-river-50 border border-river-100">
+            <AlertCircle size={13} className="text-river flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-ink-600 leading-relaxed">
+              Paused listings are hidden from buyers and cannot receive new orders. You can reactivate them at any time.
+            </p>
+          </div>
+
         </div>
       </main>
-
-      {/* Bottom navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-ink-200/60 z-50">
-        <div className="page-wrapper flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-fast ${
-                n.active ? "text-river" : "text-ink-400 hover:text-ink-600"
-              }`}
-            >
-              <n.Icon size={22} strokeWidth={n.active ? 2.5 : 2} />
-              {n.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
 
     </div>
   );

@@ -1,109 +1,95 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { Phone, MessageSquare, Clock, ChevronRight } from "lucide-react";
-import { TopBar } from "@/components/ui/TopBar";
+import { ArrowLeft, Phone, Mail, MessageSquare, ChevronRight } from "lucide-react";
 
-export const metadata: Metadata = { title: "Help & contact" };
+export const metadata: Metadata = { title: "Help & support" };
 
-const FAQS = [
+const FAQ = [
   {
-    q: "How do I pay?",
-    a: "You can pay by card, bank transfer or USSD. We never store your card details. Your money is held safely until your sand arrives.",
+    q: "How does payment work?",
+    a: "When you place an order, your payment is held securely in escrow by SandLink. It is only released to the seller after you confirm delivery using your 4-digit SMS code.",
   },
   {
-    q: "What if my sand does not arrive?",
-    a: "Press 'Problem with this order' on the order screen. We freeze the payment and decide within 2 working days. If the seller is at fault, you get a full refund.",
+    q: "What is the 4-digit delivery code?",
+    a: "When your sand arrives, you receive an SMS with a 4-digit code. Give this code to the driver or enter it in the app to confirm delivery and release your payment.",
   },
   {
-    q: "What is the delivery code?",
-    a: "We send you a 4-digit code by SMS when you place the order. Give it to the driver on arrival. They enter it to mark the sand delivered. This protects you: only you have the code.",
+    q: "What if the wrong sand is delivered?",
+    a: "Do not confirm delivery. Use the \"Problem with this order?\" link on your order tracking page to raise a dispute. Your payment remains held until the issue is resolved.",
   },
   {
-    q: "How do I know the seller is real?",
-    a: “We check every seller's ID and their documents before they can list. You will see a 'Verified' mark and the date we checked. This is not a government licence — it means we have seen their documents.”,
+    q: "How long does delivery take?",
+    a: "Deliveries are made the following business day after a seller accepts your order. You choose a morning (08:00–12:00) or afternoon (12:00–17:00) slot.",
   },
   {
-    q: "Can someone order for me?",
-    a: "Yes. Call us and a staff member will place the order for you. You will receive an SMS to approve the order and a link to pay, even if you do not have a smartphone.",
+    q: "Can I cancel an order?",
+    a: "You can cancel before the seller accepts. Once accepted, cancellation may incur a fee. Contact support if you need help cancelling.",
+  },
+  {
+    q: "How do I become a seller or driver?",
+    a: "Use the \"Sell sand\" or \"Deliver sand\" links on the home page to apply. You will need to provide business details and verification documents.",
   },
 ];
 
 export default function HelpPage() {
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <TopBar title="Help & contact" back={{ href: "/", label: "Home" }} />
+      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
+        <div className="page-wrapper flex items-center gap-3 h-16">
+          <Link href="/" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
+            <ArrowLeft size={20} />
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-base font-bold text-ink">Help &amp; support</h1>
+          </div>
+        </div>
+      </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper max-w-sm mx-auto space-y-7">
 
-          <div>
-            <h1 className="text-2xl font-bold text-ink">Help &amp; contact</h1>
-            <p className="text-ink-600 mt-1">We are here to help. Call us or read the answers below.</p>
-          </div>
-
-          {/* Call us CTA */}
-          <div
-            className="rounded-3xl p-6 text-center"
-            style={{ background: "linear-gradient(135deg, #154880, #0D3362)" }}
-          >
-            <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
-              <Phone size={28} className="text-white" />
+          {/* Contact */}
+          <div className="card overflow-hidden">
+            <div className="px-5 py-4 border-b border-ink-100">
+              <h2 className="text-base font-bold text-ink">Contact us</h2>
             </div>
-            <p className="text-xl font-bold text-white mb-1">Call us</p>
-            <p className="text-river-200 mb-4">We place the order for you in under 5 minutes.</p>
-            <a
-              href="tel:+234"
-              className="inline-flex items-center gap-2 bg-white text-river font-bold text-lg px-8 py-3 rounded-2xl hover:bg-river-50 transition-fast"
-            >
-              <Phone size={20} />
-              Call SandLink
-            </a>
-            <p className="text-river-200 text-sm mt-4 flex items-center justify-center gap-1.5">
-              <Clock size={14} />
-              Open 8:00 am &ndash; 5:00 pm, Monday to Saturday
-            </p>
+            {[
+              { Icon: Phone,        label: "Call support",    sub: "+234 800 SANDLINK",   href: "tel:+2348007263546" },
+              { Icon: Mail,         label: "Email support",   sub: "support@sandlink.ng", href: "mailto:support@sandlink.ng" },
+              { Icon: MessageSquare,label: "WhatsApp",        sub: "Chat with us",         href: "https://wa.me/234800" },
+            ].map(({ Icon, label, sub, href }) => (
+              <a key={label} href={href} className="flex items-center gap-4 px-5 py-4 hover:bg-ink-50 transition-fast border-b last:border-0 border-ink-100">
+                <div className="w-9 h-9 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Icon size={15} className="text-river" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-ink">{label}</p>
+                  <p className="text-xs text-ink-400 mt-0.5">{sub}</p>
+                </div>
+                <ChevronRight size={14} className="text-ink-300" />
+              </a>
+            ))}
           </div>
 
           {/* FAQ */}
-          <div>
-            <h2 className="text-xl font-bold text-ink mb-4">Common questions</h2>
-            <div className="card overflow-hidden divide-y divide-ink-100">
-              {FAQS.map((faq, i) => (
-                <details key={i} className="group">
-                  <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none
-                                      hover:bg-ink-50 transition-fast">
-                    <span className="text-base font-semibold text-ink">{faq.q}</span>
-                    <ChevronRight
-                      size={18}
-                      className="text-ink-400 flex-shrink-0 transition-transform duration-200 group-open:rotate-90"
-                    />
-                  </summary>
-                  <div className="px-5 pb-4 text-base text-ink-600 leading-relaxed bg-ink-50/50">
-                    {faq.a}
-                  </div>
-                </details>
+          <section>
+            <h2 className="text-base font-bold text-ink mb-4">Frequently asked questions</h2>
+            <div className="space-y-3">
+              {FAQ.map((item) => (
+                <div key={item.q} className="card p-5">
+                  <p className="text-sm font-bold text-ink">{item.q}</p>
+                  <p className="text-sm text-ink-500 mt-2 leading-relaxed">{item.a}</p>
+                </div>
               ))}
             </div>
+          </section>
+
+          {/* Legal links */}
+          <div className="flex justify-center gap-6 pt-2 pb-4">
+            <Link href="/terms" className="text-xs text-ink-400 hover:text-river transition-fast">Terms of service</Link>
+            <Link href="/privacy" className="text-xs text-ink-400 hover:text-river transition-fast">Privacy policy</Link>
           </div>
 
-          {/* Other links */}
-          <div className="card overflow-hidden divide-y divide-ink-100">
-            {[
-              { href: "/sign-up", icon: MessageSquare, label: "Create an account" },
-              { href: "/terms",   icon: MessageSquare, label: "Terms and conditions" },
-              { href: "/privacy", icon: MessageSquare, label: "Privacy notice" },
-            ].map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="flex items-center gap-4 px-5 py-4 hover:bg-ink-50 transition-fast"
-              >
-                <l.icon size={18} className="text-ink-400" />
-                <span className="flex-1 text-base font-medium text-ink">{l.label}</span>
-                <ChevronRight size={16} className="text-ink-300" />
-              </Link>
-            ))}
-          </div>
         </div>
       </main>
     </div>

@@ -1,104 +1,77 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { Phone, ArrowRight } from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
+import { Package, ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in — SandLink" };
 
-export default function SignInPage() {
+export default function BuyerSignInPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-cream">
-      {/* Background deco */}
-      <div
-        className="fixed inset-0 -z-10 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(21,72,128,0.08) 0%, transparent 70%)",
-        }}
-      />
+    <div className="min-h-screen flex flex-col bg-cream">
 
-      <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="flex justify-center mb-10">
-          <Logo size="lg" />
+      {/* River header */}
+      <div className="bg-river px-4 pt-14 pb-10">
+        <div className="page-wrapper max-w-sm mx-auto text-center">
+          <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Package size={28} className="text-white" />
+          </div>
+          <h1 className="text-2xl font-bold text-white">Sign in to SandLink</h1>
+          <p className="text-river-100 mt-1 text-sm">Order and track your sand deliveries</p>
         </div>
+      </div>
 
-        {/* Card */}
-        <div className="card p-8">
-          <h1 className="text-2xl font-bold text-ink mb-2">Welcome back</h1>
-          <p className="text-ink-600 mb-8">
-            Enter your phone number. We will send you a code.
+      <main className="flex-1 px-4 py-8">
+        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+
+          {/* Phone number */}
+          <div>
+            <label htmlFor="phone" className="input-label">Your phone number</label>
+            <div className="flex items-stretch gap-2">
+              <div className="flex items-center gap-1.5 h-13 px-4 bg-white border border-ink-200 rounded-2xl text-sm font-semibold text-ink flex-shrink-0 select-none">
+                +234
+              </div>
+              <input
+                id="phone"
+                type="tel"
+                inputMode="tel"
+                placeholder="800 000 0000"
+                className="input flex-1"
+                autoComplete="tel"
+              />
+            </div>
+            <p className="text-xs text-ink-400 mt-2">
+              We will send a 4-digit code to verify your number.
+            </p>
+          </div>
+
+          <button className="btn-primary w-full">
+            Get verification code
+            <ArrowRight size={18} className="ml-auto" />
+          </button>
+
+          {/* Role links */}
+          <div className="text-center space-y-3 pt-4 border-t border-ink-100">
+            <p className="text-sm text-ink-500">
+              Selling sand?{" "}
+              <Link href="/seller/sign-in" className="text-river font-semibold hover:underline">
+                Seller sign in
+              </Link>
+            </p>
+            <p className="text-sm text-ink-500">
+              Delivering sand?{" "}
+              <Link href="/driver/sign-in" className="text-river font-semibold hover:underline">
+                Driver sign in
+              </Link>
+            </p>
+          </div>
+
+          {/* New user note */}
+          <p className="text-center text-xs text-ink-400 pb-4">
+            New to SandLink? Just enter your number and we will create your account automatically.
           </p>
 
-          <form className="space-y-6">
-            {/* Phone field */}
-            <div>
-              <label htmlFor="phone" className="input-label">
-                Your phone number
-              </label>
-              <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-600 font-semibold text-lg select-none">
-                  +234
-                </span>
-                <input
-                  id="phone"
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  placeholder="80X XXX XXXX"
-                  className="input pl-16"
-                  aria-describedby="phone-hint"
-                />
-              </div>
-              <p id="phone-hint" className="mt-2 text-sm text-ink-400">
-                We will send a 6-digit code by SMS. Standard rates apply.
-              </p>
-            </div>
-
-            <button type="submit" className="btn-primary">
-              Send my code
-              <ArrowRight size={20} />
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="flex items-center gap-4 my-6">
-            <div className="flex-1 h-px bg-ink-200" />
-            <span className="text-sm text-ink-400">or</span>
-            <div className="flex-1 h-px bg-ink-200" />
-          </div>
-
-          {/* Call option */}
-          <div className="bg-sand-50 rounded-2xl p-4 flex items-start gap-3">
-            <Phone size={20} className="text-sand mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="text-base font-semibold text-ink">Cannot use the app?</p>
-              <p className="text-sm text-ink-600 mt-0.5">
-                Call us and a staff member will place the order for you.
-              </p>
-              <a href="tel:+234" className="inline-flex items-center gap-1.5 text-sm font-semibold text-river mt-2 hover:underline">
-                Call SandLink
-                <ArrowRight size={14} />
-              </a>
-            </div>
-          </div>
         </div>
+      </main>
 
-        {/* Sign-up link */}
-        <p className="text-center text-base text-ink-600 mt-6">
-          New to SandLink?{" "}
-          <Link href="/sign-up" className="text-river font-semibold hover:underline">
-            Create an account
-          </Link>
-        </p>
-
-        {/* Help */}
-        <p className="text-center text-sm text-ink-400 mt-4">
-          <Link href="/help" className="hover:text-ink-600 transition-fast">Help &amp; Contact</Link>
-          {" · "}
-          <Link href="/privacy" className="hover:text-ink-600 transition-fast">Privacy</Link>
-        </p>
-      </div>
     </div>
   );
 }

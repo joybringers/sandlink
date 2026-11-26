@@ -1,177 +1,118 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Info, Minus, Plus, Upload } from "lucide-react";
-import { TopBar } from "@/components/ui/TopBar";
+import { ArrowLeft, ArrowRight, Mountain, Waves, Layers, Info } from "lucide-react";
 
-export const metadata: Metadata = { title: "New listing" };
+export const metadata: Metadata = { title: "Add listing" };
+
+function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
 
 const LGAS = [
-  "Abakaliki", "Afikpo North", "Afikpo South", "Ebonyi",
-  "Ezza North", "Ezza South", "Ikwo", "Ishielu", "Ivo",
-  "Izzi", "Ohaukwu", "Ohaozara", "Onicha",
+  "Abakaliki","Afikpo North","Afikpo South","Ebonyi",
+  "Ezza North","Ezza South","Ikwo","Ishielu","Ivo",
+  "Izzi","Ohaukwu","Ohaozara","Onicha",
+];
+
+const SAND_TYPES = [
+  { value: "sharp",   label: "Sharp Sand",   igbo: "Nkume Oji", Icon: Mountain, hint: "Coarse, angular — concrete and block work." },
+  { value: "plaster", label: "Plaster Sand", igbo: "Nkume Ede", Icon: Waves,    hint: "Fine-grained — plastering and rendering." },
+  { value: "filling", label: "Filling Sand", igbo: "Nkume Olu", Icon: Layers,   hint: "Soft, loose — filling and levelling." },
 ];
 
 export default function NewListingPage() {
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <TopBar back={{ href: "/seller/listings", label: "My listings" }} title="New listing" />
+      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
+        <div className="page-wrapper flex items-center gap-3 h-16">
+          <Link href="/seller/listings" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
+            <ArrowLeft size={20} />
+            <span className="hidden sm:block">Listings</span>
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-base font-bold text-ink">Add listing</h1>
+          </div>
+        </div>
+      </header>
 
-      <main className="flex-1 px-4 py-6 pb-32">
+      <main className="flex-1 px-4 py-6 pb-28">
         <div className="page-wrapper max-w-sm mx-auto space-y-7">
 
-          <div>
-            <h1 className="text-2xl font-bold text-ink">New listing</h1>
-            <p className="text-ink-600 mt-1">Buyers will see this on the find sand page.</p>
-          </div>
-
           {/* Sand type */}
-          <div>
-            <label htmlFor="sand-type" className="input-label">Sand type</label>
-            <select id="sand-type" className="input text-ink bg-white" defaultValue="">
-              <option value="" disabled>Choose sand type...</option>
-              <option>Sharp Sand (Aja ike)</option>
-              <option>Plaster Sand (Aja mgbado)</option>
-              <option>Filling Sand (Aja olu)</option>
-            </select>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label htmlFor="desc" className="input-label">
-              Short description
-              <span className="text-sm font-normal text-ink-400 ml-1">(optional)</span>
-            </label>
-            <textarea
-              id="desc"
-              rows={3}
-              placeholder="e.g. Sharp sand from Izzi quarry. Good for block-making. Available same day in Abakaliki."
-              className="input h-auto py-3 leading-relaxed resize-none"
-            />
-          </div>
-
-          {/* Photos */}
-          <div>
-            <label className="input-label">
-              Photos
-              <span className="text-sm font-normal text-ink-400 ml-1">(optional but recommended)</span>
-            </label>
-            <div className="border-2 border-dashed border-ink-200 rounded-2xl p-6 text-center hover:border-river-300 transition-fast cursor-pointer">
-              <Upload size={24} className="text-ink-300 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-ink">Tap to add photos</p>
-              <p className="text-xs text-ink-400 mt-1">JPG or PNG. Up to 6 photos. Each under 5 MB.</p>
-            </div>
-            <p className="text-xs text-ink-400 mt-2 flex items-start gap-1.5">
-              <Info size={12} className="flex-shrink-0 mt-0.5" />
-              Listings with photos get more orders.
-            </p>
-          </div>
-
-          {/* Prices */}
-          <div>
-            <label className="input-label">Price per load</label>
-            <p className="text-sm text-ink-500 mb-3">
-              Set the price for each truck size. Leave blank for &ldquo;on request&rdquo;.
-            </p>
-            <div className="space-y-3">
-              {[
-                { id: "price-5t",  label: "5 tonne truck (tipper)" },
-                { id: "price-10t", label: "10 tonne truck" },
-              ].map((p) => (
-                <div key={p.id}>
-                  <label htmlFor={p.id} className="text-sm font-medium text-ink-600 block mb-1.5">
-                    {p.label}
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-500 font-semibold select-none">
-                      {"₦"}
-                    </span>
-                    <input
-                      id={p.id}
-                      type="number"
-                      inputMode="numeric"
-                      placeholder="0"
-                      className="input pl-9"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Minimum order */}
-          <div>
-            <label htmlFor="min-order" className="input-label">Minimum order (loads)</label>
-            <div className="flex items-center gap-4">
-              <button
-                className="w-14 h-14 rounded-2xl bg-white border-2 border-ink-200 text-ink hover:border-river transition-fast flex items-center justify-center"
-                aria-label="Decrease minimum"
-              >
-                <Minus size={22} />
-              </button>
-              <input
-                id="min-order"
-                type="number"
-                min={1}
-                defaultValue={1}
-                className="flex-1 h-14 text-center text-xl font-bold bg-white border-2 border-river rounded-xl text-ink"
-                aria-label="Minimum order in loads"
-              />
-              <button
-                className="w-14 h-14 rounded-2xl bg-white border-2 border-ink-200 text-ink hover:border-river transition-fast flex items-center justify-center"
-                aria-label="Increase minimum"
-              >
-                <Plus size={22} />
-              </button>
-            </div>
-          </div>
-
-          {/* Delivery LGAs */}
-          <div>
-            <label className="input-label">Delivery areas</label>
-            <p className="text-sm text-ink-500 mb-3">
-              Select the LGAs you will deliver to. You can add delivery fees per LGA later.
-            </p>
-            <div className="card divide-y divide-ink-100">
-              {LGAS.map((l) => (
+          <section>
+            <h2 className="text-base font-bold text-ink mb-3">Sand type</h2>
+            <div className="space-y-2">
+              {SAND_TYPES.map(({ value, label, igbo, Icon, hint }) => (
                 <label
-                  key={l}
-                  className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-ink-50 transition-fast"
+                  key={value}
+                  className="flex items-start gap-3 p-4 rounded-2xl border-2 border-ink-100 bg-white cursor-pointer hover:border-river-200 has-[:checked]:border-river has-[:checked]:bg-river-50 transition-fast"
                 >
-                  <input type="checkbox" value={l} className="w-5 h-5 accent-river" />
-                  <span className="text-base text-ink">{l}</span>
+                  <input type="radio" name="sandType" value={value} className="mt-1 accent-river flex-shrink-0" />
+                  <div className="w-9 h-9 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Icon size={16} className="text-river" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-ink">{label} <span className="font-normal text-ink-400 text-xs">({igbo})</span></p>
+                    <p className="text-xs text-ink-400 mt-0.5">{hint}</p>
+                  </div>
                 </label>
               ))}
             </div>
-          </div>
+          </section>
 
-          {/* Available days */}
-          <div>
-            <label className="input-label">Available days</label>
-            <div className="flex flex-wrap gap-2">
-              {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                <button
-                  key={d}
-                  className="h-10 px-4 rounded-xl border border-ink-200 text-sm font-medium text-ink hover:border-river hover:bg-river-50 transition-fast"
-                >
-                  {d}
-                </button>
+          {/* Pricing */}
+          <section>
+            <h2 className="text-base font-bold text-ink mb-4">Pricing</h2>
+            <div className="space-y-4">
+              {[{ id: "p5t", label: "Price per 5-tonne load", ph: "21000" }, { id: "p10t", label: "Price per 10-tonne load", ph: "36000" }].map(({ id, label, ph }) => (
+                <div key={id}>
+                  <label htmlFor={id} className="input-label">{label}</label>
+                  <div className="flex items-stretch gap-2">
+                    <div className="flex items-center px-4 bg-white border border-ink-200 rounded-2xl text-sm font-bold text-ink-500 flex-shrink-0 select-none h-13">₦</div>
+                    <input id={id} type="number" inputMode="numeric" placeholder={ph} min={1000} step={500} className="input flex-1" />
+                  </div>
+                </div>
+              ))}
+              <div className="flex items-start gap-3 p-4 rounded-2xl bg-river-50 border border-river-100">
+                <Info size={13} className="text-river flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-ink-600 leading-relaxed">SandLink deducts a 6% platform fee. Your payout is 94% of the price you set.</p>
+              </div>
+            </div>
+          </section>
+
+          {/* Minimum order */}
+          <section>
+            <label htmlFor="minOrder" className="input-label">Minimum order (loads)</label>
+            <select id="minOrder" className="input text-ink bg-white" defaultValue="1">
+              {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} load{n > 1 ? "s" : ""}</option>)}
+            </select>
+          </section>
+
+          {/* LGA coverage */}
+          <section>
+            <h2 className="text-base font-bold text-ink mb-2">Delivery coverage</h2>
+            <p className="text-xs text-ink-400 mb-3">Select every LGA you can deliver this sand type to.</p>
+            <div className="grid grid-cols-2 gap-2">
+              {LGAS.map((lga) => (
+                <label key={lga} className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-ink-100 cursor-pointer hover:border-river hover:bg-river-50/30 transition-fast">
+                  <input type="checkbox" name="lgas" value={lga} className="w-4 h-4 accent-river flex-shrink-0" />
+                  <span className="text-sm font-semibold text-ink">{lga}</span>
+                </label>
               ))}
             </div>
-          </div>
+          </section>
+
+          {/* Description */}
+          <section>
+            <label htmlFor="desc" className="input-label">Description <span className="font-normal text-ink-400">(optional)</span></label>
+            <textarea id="desc" rows={3} className="input h-auto py-3 leading-relaxed resize-none" placeholder="Describe your sand quality, sourcing, or any other detail&hellip;" />
+          </section>
 
         </div>
       </main>
 
-      {/* Sticky CTA */}
-      <div
-        className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-4"
-        style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
-      >
-        <div className="page-wrapper max-w-sm mx-auto">
-          <button className="btn-primary w-full">
-            Save listing
-            <ArrowRight size={20} />
-          </button>
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
+        <div className="page-wrapper max-w-sm mx-auto flex gap-3">
+          <Link href="/seller/listings" className="h-12 px-5 flex items-center justify-center border border-ink-200 text-ink-600 font-semibold rounded-2xl hover:bg-ink-50 transition-fast text-sm flex-shrink-0">Cancel</Link>
+          <button className="btn-primary flex-1">Add listing <ArrowRight size={18} className="ml-auto" /></button>
         </div>
       </div>
     </div>

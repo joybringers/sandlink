@@ -1,83 +1,80 @@
 import type { Metadata } from "next";
-import { TopBar } from "@/components/ui/TopBar";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
-export const metadata: Metadata = { title: "Terms of use" };
+export const metadata: Metadata = { title: "Terms of service" };
 
 const SECTIONS = [
   {
     heading: "1. About SandLink",
-    body: `SandLink is an online marketplace operated by ELMORIL LTD that connects buyers of sand and aggregates with verified sellers in Ebonyi State, Nigeria. By using this platform you agree to these terms.`,
+    body: "SandLink is a marketplace operated by ELMORIL LTD that connects sand buyers with verified sand sellers and delivery drivers in Ebonyi State, Nigeria. By using this platform you agree to these terms.",
   },
   {
-    heading: "2. Who can use SandLink",
-    body: `You must be at least 18 years old and resident in Nigeria. You must provide a valid Nigerian phone number. You are responsible for keeping your account secure. Do not share your OTP with anyone.`,
+    heading: "2. Accounts",
+    body: "You must be 18 or older to use SandLink. You are responsible for keeping your account secure. We use phone number verification via SMS OTP. You may not share your account.",
   },
   {
-    heading: "3. Placing an order",
-    body: `When you place an order you agree to pay the full amount shown at checkout. Payment is held in escrow until you confirm delivery or the platform resolves a dispute. All orders are subject to seller acceptance and product availability.`,
+    heading: "3. Orders and payment",
+    body: "Payment is collected at the time of order and held in escrow. It is released to the seller only after you confirm delivery with your 4-digit SMS code. If you do not confirm within 48 hours of reported delivery, payment is released automatically.",
   },
   {
-    heading: "4. Delivery",
-    body: `Deliveries are made between 08:00 and 17:00, Monday to Saturday. Delivery slots are estimates. SandLink is not liable for delays caused by traffic, weather, or events outside our control. You will receive a 4-digit delivery code by SMS. Share this code only with the driver at the point of delivery.`,
+    heading: "4. Platform fee",
+    body: "SandLink charges sellers a 6% commission on each completed order. This fee is deducted from the payout before it is released. Buyers pay the listed price with no additional charges.",
   },
   {
-    heading: "5. Payments and escrow",
-    body: `Funds are held in escrow from the time of payment until delivery is confirmed. The escrow is released to the seller after you enter your delivery code or after 24 hours if no dispute is raised. SandLink charges a 6% platform fee deducted from the seller payout. No fee is charged to buyers.`,
+    heading: "5. Disputes",
+    body: "If there is a problem with your delivery, raise a dispute within 24 hours using the app. SandLink will review and resolve disputes within 48 hours. Our decision is final.",
   },
   {
-    heading: "6. Cancellations and refunds",
-    body: `You may cancel an order before the seller accepts it, with a full refund. After acceptance, cancellations are at the seller's discretion. If you receive the wrong product or the delivery fails, raise a dispute within 24 hours of the delivery event. Refunds are processed within 3 to 5 business days.`,
+    heading: "6. Deliveries",
+    body: "Deliveries are made on business days between 08:00 and 17:00. SandLink assigns drivers and is not responsible for delays caused by traffic, weather, or seller unavailability.",
   },
   {
-    heading: "7. Seller obligations",
-    body: `Sellers must supply the sand type and quantity as listed. Sellers must respond to orders within 2 hours. Sellers must hold valid identification and business documents. ELMORIL LTD reserves the right to suspend or remove any seller for non-compliance.`,
+    heading: "7. Prohibited conduct",
+    body: "You may not use SandLink to defraud other users, submit false disputes, manipulate reviews, or violate any applicable law. We may suspend or permanently ban accounts that breach these terms.",
   },
   {
-    heading: "8. Disputes",
-    body: `If a buyer and seller cannot resolve a dispute, ELMORIL LTD will review the evidence and make a binding decision. We may request photos, call parties, or send a field agent to verify a claim.`,
+    heading: "8. Limitation of liability",
+    body: "SandLink’s liability is limited to the value of the order in dispute. We are not liable for indirect, consequential, or incidental losses.",
   },
   {
-    heading: "9. Limitation of liability",
-    body: `ELMORIL LTD is a marketplace operator, not a sand supplier. We are not liable for the quality of sand, any damage caused during delivery, or losses arising from a seller's failure to fulfil an order beyond the refund of the escrowed amount.`,
+    heading: "9. Changes to terms",
+    body: "We may update these terms at any time. We will notify you by SMS or in-app notice. Continued use of SandLink after notification constitutes acceptance.",
   },
   {
-    heading: "10. Changes to these terms",
-    body: `We may update these terms at any time. Continued use of the platform after a change means you accept the updated terms. The current version is always available at this page.`,
-  },
-  {
-    heading: "11. Contact",
-    body: `For questions about these terms contact us at support@sandlink.ng or call the help line shown in the app.`,
+    heading: "10. Governing law",
+    body: "These terms are governed by the laws of the Federal Republic of Nigeria. Disputes are subject to the jurisdiction of Nigerian courts.",
   },
 ];
 
 export default function TermsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-cream">
-      <TopBar title="Terms of use" back={{ href: "/account" }} />
+      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
+        <div className="page-wrapper flex items-center gap-3 h-16">
+          <Link href="/" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
+            <ArrowLeft size={20} />
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-base font-bold text-ink">Terms of service</h1>
+          </div>
+        </div>
+      </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-2xl mx-auto">
-
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-ink">Terms of use</h1>
-            <p className="text-sm text-ink-400 mt-1">Effective date: 1 November 2026</p>
-          </div>
-
-          <div className="space-y-8">
+        <div className="page-wrapper max-w-sm mx-auto">
+          <p className="text-xs text-ink-400 mb-6">Last updated: 18 November 2026</p>
+          <div className="space-y-6">
             {SECTIONS.map((s) => (
-              <section key={s.heading}>
-                <h2 className="text-lg font-bold text-ink mb-2">{s.heading}</h2>
-                <p className="text-base text-ink-700 leading-relaxed">{s.body}</p>
-              </section>
+              <div key={s.heading}>
+                <h2 className="text-sm font-bold text-ink mb-2">{s.heading}</h2>
+                <p className="text-sm text-ink-500 leading-relaxed">{s.body}</p>
+              </div>
             ))}
           </div>
-
-          <div className="mt-10 pt-8 border-t border-ink-100">
-            <p className="text-sm text-ink-400">
-              ELMORIL LTD &middot; Registered in Nigeria &middot; RC 1234567
-            </p>
+          <div className="mt-8 pt-6 border-t border-ink-100">
+            <p className="text-xs text-ink-400 text-center">ELMORIL LTD &nbsp;·&nbsp; RC 123456 &nbsp;·&nbsp; Abakaliki, Ebonyi State, Nigeria</p>
           </div>
-
         </div>
       </main>
     </div>
