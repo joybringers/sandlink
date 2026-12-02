@@ -234,7 +234,7 @@ export default function BuyerHomePage() {
       {/* Footer */}
       <footer className="border-t border-ink-100 px-4 py-6 text-center">
         <p className="text-xs text-ink-400">
-          &copy; {new Date().getFullYear()} ELMORIL LTD. All rights reserved.
+          &copy; 2026 ELMORIL LTD. All rights reserved.
         </p>
         <div className="flex justify-center gap-5 mt-3">
           {["Terms", "Privacy", "Support"].map((l) => (
