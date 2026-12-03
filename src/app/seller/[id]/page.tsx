@@ -1,6 +1,3 @@
-"use client";
-
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft, Star, Shield, MapPin, Package,
@@ -58,9 +55,8 @@ export function generateStaticParams() {
   return SELLERS.map((s) => ({ id: s.id }));
 }
 
-export default function SellerProfilePage() {
-  const { id } = useParams<{ id: string }>();
-  const seller = SELLERS.find((s) => s.id === id);
+export default function SellerProfilePage({ params }: { params: { id: string } }) {
+  const seller = SELLERS.find((s) => s.id === params.id);
 
   if (!seller) {
     return (
