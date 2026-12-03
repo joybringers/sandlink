@@ -54,6 +54,10 @@ function Stars({ rating, size = 14 }: { rating: number; size?: number }) {
   );
 }
 
+export function generateStaticParams() {
+  return SELLERS.map((s) => ({ id: s.id }));
+}
+
 export default function SellerProfilePage() {
   const { id } = useParams<{ id: string }>();
   const seller = SELLERS.find((s) => s.id === id);
