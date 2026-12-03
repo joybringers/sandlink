@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Mountain, Building2, Paintbrush2,
   Calendar, MapPin, Shield, Info, ArrowRight
@@ -33,6 +34,7 @@ const LGAS = [
 ];
 
 export default function CheckoutPage() {
+  const router = useRouter();
   const [selectedSandId, setSelectedSandId] = useState("sharp");
   const [truckSize, setTruckSize] = useState<"5T" | "10T">("5T");
   const [loads, setLoads] = useState(1);
@@ -281,7 +283,10 @@ export default function CheckoutPage() {
                     Money held safely in escrow. Released only after you confirm delivery with your 4-digit SMS code.
                   </p>
                 </div>
-                <button className="btn-primary w-full">
+                <button
+                  onClick={() => router.push("/order/confirm")}
+                  className="btn-primary w-full"
+                >
                   Place order and pay
                   <ArrowRight size={18} className="ml-auto" />
                 </button>
@@ -314,7 +319,10 @@ export default function CheckoutPage() {
               <span>6% platform fee</span>
             </div>
           </div>
-          <button className="btn-primary w-full">
+          <button
+            onClick={() => router.push("/order/confirm")}
+            className="btn-primary w-full"
+          >
             Place order and pay
             <ArrowRight size={18} className="ml-auto" />
           </button>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Plus, Mountain, Waves, Layers, ChevronRight, AlertCircle } from "lucide-react";
+import SellerNav from "@/components/SellerNav";
 
 export const metadata: Metadata = { title: "My listings" };
 
@@ -132,6 +133,8 @@ export default function SellerListingsPage() {
 
         </div>
       </main>
+
+      <SellerNav active="listings" />
 
     </div>
   );

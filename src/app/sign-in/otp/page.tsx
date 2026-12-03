@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { ArrowLeft, MessageSquare, ArrowRight, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 
 export default function OtpPage() {
   const [otp, setOtp] = useState(["", "", "", ""]);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const router = useRouter();
 
   function handleInput(i: number, val: string) {
     const digit = val.replace(/\D/, "").slice(-1);
@@ -83,6 +85,7 @@ export default function OtpPage() {
 
           {/* Submit */}
           <button
+            onClick={() => { if (otp.every((d) => d)) router.push("/"); }}
             className="btn-primary w-full mt-8"
             disabled={otp.some((d) => !d)}
           >

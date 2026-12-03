@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, XCircle, AlertTriangle, TrendingUp, Wallet } from "lucide-react";
+import SellerNav from "@/components/SellerNav";
 
 export const metadata: Metadata = { title: "My payouts" };
 
@@ -103,6 +104,9 @@ export default function SellerPayoutsPage() {
 
         </div>
       </main>
+
+      <SellerNav active="payouts" />
+
     </div>
   );
 }

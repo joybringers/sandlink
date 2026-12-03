@@ -1,15 +1,16 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  Package, Wallet, List, User, TrendingUp,
+  Package, Wallet, List, TrendingUp,
   Clock, Truck, CheckCircle2, AlertTriangle,
   ChevronRight, Plus, Bell
 } from "lucide-react";
+import SellerNav from "@/components/SellerNav";
 
 export const metadata: Metadata = { title: "Seller dashboard" };
 
 function fmt(n: number) {
-  return "₦" + n.toLocaleString("en-NG");
+  return "\u20A6" + n.toLocaleString("en-NG");
 }
 
 type OrderStatus = "placed" | "accepted" | "on_way" | "delivered" | "done" | "disputed";
@@ -28,10 +29,10 @@ const ACTIVE_ORDERS: {
   {
     id: "SL-2026-00848",
     buyer: "Chidi Okonkwo",
-    sand: "Sharp Sand · 1×5T",
+    sand: "Sharp Sand \u00B7 1\u00D75T",
     amount: 21000,
     payout: 19740,
-    slot: "Today · PM",
+    slot: "Today \u00B7 PM",
     status: "placed",
     statusLabel: "Awaiting your response",
     deadline: "Accept by 11:30 am",
@@ -39,10 +40,10 @@ const ACTIVE_ORDERS: {
   {
     id: "SL-2026-00847",
     buyer: "Nnamdi Ezenwachi",
-    sand: "Sharp Sand · 1×5T",
+    sand: "Sharp Sand \u00B7 1\u00D75T",
     amount: 21000,
     payout: 19740,
-    slot: "Wed 19 Nov · AM",
+    slot: "Wed 19 Nov \u00B7 AM",
     status: "on_way",
     statusLabel: "On the way",
   },
@@ -64,7 +65,7 @@ export default function SellerDashboardPage() {
     <div className="min-h-screen flex flex-col bg-cream">
 
       {/* River header */}
-      <header className="bg-river px-4 pt-10 pb-6">
+      <header className="bg-river pt-10 pb-6">
         <div className="page-wrapper max-w-2xl mx-auto flex items-start justify-between gap-3">
           <div>
             <p className="text-river-100 text-xs font-semibold uppercase tracking-wider">Seller</p>
@@ -86,9 +87,9 @@ export default function SellerDashboardPage() {
         {/* KPI strip */}
         <div className="page-wrapper max-w-2xl mx-auto mt-5 grid grid-cols-3 gap-3">
           {[
-            { label: "Active orders",   value: String(ACTIVE_ORDERS.length) },
-            { label: "This month",      value: fmt(149430) },
-            { label: "Rating",          value: "4.8 ★" },
+            { label: "Active orders", value: String(ACTIVE_ORDERS.length) },
+            { label: "This month",    value: fmt(149430) },
+            { label: "Rating",        value: "4.8 \u2605" },
           ].map((s) => (
             <div key={s.label} className="bg-white/10 rounded-xl p-3 text-center">
               <p className="text-white font-bold text-base">{s.value}</p>
@@ -98,7 +99,7 @@ export default function SellerDashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 pb-28 space-y-6">
+      <main className="flex-1 py-6 pb-28 space-y-6">
         <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
           {/* Needs-action banner */}
@@ -136,11 +137,7 @@ export default function SellerDashboardPage() {
                   const cfg = STATUS_ICON[o.status];
                   const Icon = cfg.Icon;
                   return (
-                    <Link
-                      key={o.id}
-                      href={`/seller/orders/${o.id}`}
-                      className="card-hover block p-4"
-                    >
+                    <Link key={o.id} href={`/seller/orders/${o.id}`} className="card-hover block p-4">
                       <div className="flex items-start gap-3">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${cfg.bg}`}>
                           <Icon size={18} className={cfg.color} />
@@ -155,7 +152,7 @@ export default function SellerDashboardPage() {
                             )}
                           </div>
                           <p className="text-sm text-ink-500 mt-0.5">{o.sand}</p>
-                          <p className="text-xs text-ink-400 mt-0.5">{o.buyer} · {o.slot}</p>
+                          <p className="text-xs text-ink-400 mt-0.5">{o.buyer}{' \u00B7 '}{o.slot}</p>
                         </div>
                       </div>
                       <div className="mt-3 pt-3 border-t border-ink-100 flex items-center justify-between gap-3">
@@ -177,16 +174,12 @@ export default function SellerDashboardPage() {
             <h2 className="text-base font-bold text-ink mb-3">Quick actions</h2>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: "Add listing",    sub: "New sand type",       Icon: Plus,       href: "/seller/listings/new",  bg: "bg-river-50",   iconColor: "text-river" },
-                { label: "My listings",    sub: "Manage prices",       Icon: List,       href: "/seller/listings",      bg: "bg-river-50",   iconColor: "text-river" },
-                { label: "Payouts",        sub: "Earnings history",    Icon: Wallet,     href: "/seller/payouts",       bg: "bg-green-50",   iconColor: "text-success" },
-                { label: "Analytics",      sub: "Orders & ratings",    Icon: TrendingUp, href: "/seller/analytics",     bg: "bg-ink-50",     iconColor: "text-ink-500" },
+                { label: "Add listing", sub: "New sand type",    Icon: Plus,       href: "/seller/listings/new", bg: "bg-river-50", iconColor: "text-river" },
+                { label: "My listings", sub: "Manage prices",    Icon: List,       href: "/seller/listings",     bg: "bg-river-50", iconColor: "text-river" },
+                { label: "Payouts",     sub: "Earnings history", Icon: Wallet,     href: "/seller/payouts",      bg: "bg-green-50", iconColor: "text-success" },
+                { label: "Analytics",   sub: "Orders & ratings", Icon: TrendingUp, href: "/seller/analytics",    bg: "bg-ink-50",   iconColor: "text-ink-500" },
               ].map((a) => (
-                <Link
-                  key={a.label}
-                  href={a.href}
-                  className="card-hover p-4 flex items-start gap-3"
-                >
+                <Link key={a.label} href={a.href} className="card-hover p-4 flex items-start gap-3">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${a.bg}`}>
                     <a.Icon size={18} className={a.iconColor} />
                   </div>
@@ -202,29 +195,7 @@ export default function SellerDashboardPage() {
         </div>
       </main>
 
-      {/* Bottom nav */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60">
-        <div className="page-wrapper max-w-2xl mx-auto flex">
-          {[
-            { href: "/seller/dashboard", Icon: TrendingUp, label: "Home",     active: true  },
-            { href: "/seller/orders",    Icon: Package,    label: "Orders",   active: false },
-            { href: "/seller/listings",  Icon: List,       label: "Listings", active: false },
-            { href: "/seller/payouts",   Icon: Wallet,     label: "Payouts",  active: false },
-            { href: "/seller/account",   Icon: User,       label: "Account",  active: false },
-          ].map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              className={`flex-1 flex flex-col items-center gap-1 py-3 text-xs font-medium transition-fast ${
-                n.active ? "text-river" : "text-ink-400 hover:text-ink-600"
-              }`}
-            >
-              <n.Icon size={22} strokeWidth={n.active ? 2.5 : 2} />
-              {n.label}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      <SellerNav active="dashboard" />
 
     </div>
   );

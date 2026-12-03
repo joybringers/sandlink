@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SellerNav from "@/components/SellerNav";
 import {
   ArrowLeft, Package, Shield, MapPin, Clock,
   ChevronRight, LogOut, Star, Phone,
@@ -152,6 +153,8 @@ export default function SellerAccountPage() {
 
         </div>
       </main>
+
+      <SellerNav active="account" />
 
     </div>
   );

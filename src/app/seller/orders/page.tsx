@@ -4,6 +4,7 @@ import {
   ArrowLeft, Clock, Truck, CheckCircle2,
   AlertTriangle, XCircle, ChevronRight, Search, Package
 } from "lucide-react";
+import SellerNav from "@/components/SellerNav";
 
 export const metadata: Metadata = { title: "My orders" };
 
@@ -146,6 +147,8 @@ export default function SellerOrdersPage() {
 
         </div>
       </main>
+
+      <SellerNav active="orders" />
 
     </div>
   );
