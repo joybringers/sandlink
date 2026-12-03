@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, AlertTriangle, Package, Camera,
-  ArrowRight, Info
+  AlertTriangle, Package, Camera,
+  ArrowRight, Info, CheckCircle2
 } from "lucide-react";
 import { TopBar } from "@/components/ui/TopBar";
-
-export const metadata: Metadata = { title: "Raise a dispute" };
 
 const ORDER = {
   id: "SL-2026-00799",
@@ -26,10 +26,44 @@ const REASONS = [
 ];
 
 function fmt(n: number) {
-  return "₦" + n.toLocaleString("en-NG");
+  return "\u20A6" + n.toLocaleString("en-NG");
 }
 
 export default function RaiseDisputePage() {
+  const [reason, setReason]       = useState("");
+  const [description, setDesc]    = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const canSubmit = reason !== "" && description.trim().length > 10;
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
+        <div className="page-wrapper mx-auto text-center space-y-5">
+          <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
+            <CheckCircle2 size={36} className="text-amber-500" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold text-ink">Dispute submitted</h2>
+            <p className="text-sm text-ink-500 mt-2 leading-relaxed">
+              Your case has been logged. We aim to resolve disputes within{" "}
+              <span className="font-semibold text-ink">48 hours</span>.
+              Your payment remains in escrow until resolved.
+            </p>
+          </div>
+          <div className="card p-4 text-left">
+            <p className="text-xs text-ink-400 mb-1">Case reference</p>
+            <p className="text-sm font-bold text-ink">DSP-2026-00441</p>
+          </div>
+          <Link href="/orders" className="btn-primary inline-flex">
+            Back to my orders
+            <ArrowRight size={18} className="ml-1" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <TopBar title="Raise a dispute" back={{ href: "/order/tracking" }} />
@@ -50,9 +84,9 @@ export default function RaiseDisputePage() {
               <Package size={18} className="text-river" />
             </div>
             <div className="flex-1">
-              <p className="text-xs text-ink-400">{ORDER.id} · {ORDER.delivered}</p>
+              <p className="text-xs text-ink-400">{ORDER.id}{' \u00B7 '}{ORDER.delivered}</p>
               <p className="text-base font-bold text-ink">{ORDER.sand}</p>
-              <p className="text-sm text-ink-500">{ORDER.seller} · {fmt(ORDER.amount)}</p>
+              <p className="text-sm text-ink-500">{ORDER.seller}{' \u00B7 '}{fmt(ORDER.amount)}</p>
             </div>
           </div>
 
@@ -69,20 +103,29 @@ export default function RaiseDisputePage() {
 
           {/* Reason */}
           <div>
-            <p className="input-label mb-3">What is the problem?</p>
+            <p className="input-label mb-3">
+              What is the problem?
+              <span className="text-danger ml-1" aria-hidden>*</span>
+            </p>
             <div className="space-y-2">
               {REASONS.map((r) => (
                 <label
                   key={r.id}
-                  className="flex items-center gap-3 p-4 bg-white rounded-2xl border border-ink-100 cursor-pointer hover:border-river hover:bg-river-50/30 transition-fast"
+                  className={`flex items-center gap-3 p-4 bg-white rounded-2xl border-2 cursor-pointer transition-fast ${
+                    reason === r.id
+                      ? "border-river bg-river-50/40"
+                      : "border-ink-100 hover:border-river hover:bg-river-50/20"
+                  }`}
                 >
                   <input
                     type="radio"
                     name="reason"
                     value={r.id}
+                    checked={reason === r.id}
+                    onChange={() => setReason(r.id)}
                     className="w-5 h-5 accent-river flex-shrink-0"
                   />
-                  <span className="text-base text-ink-800">{r.label}</span>
+                  <span className="text-sm font-semibold text-ink">{r.label}</span>
                 </label>
               ))}
             </div>
@@ -97,9 +140,14 @@ export default function RaiseDisputePage() {
             <textarea
               id="desc"
               rows={4}
+              value={description}
+              onChange={(e) => setDesc(e.target.value)}
               placeholder="e.g. The driver delivered Sharp Sand but I ordered Plaster Sand. I checked the bags and they are clearly labelled as Sharp Sand."
               className="input h-auto py-3 leading-relaxed resize-none"
             />
+            {description.trim().length > 0 && description.trim().length <= 10 && (
+              <p className="text-xs text-danger mt-1">Please provide more detail (at least 10 characters).</p>
+            )}
           </div>
 
           {/* Photo evidence */}
@@ -139,9 +187,13 @@ export default function RaiseDisputePage() {
       {/* Sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
         <div className="page-wrapper mx-auto space-y-3">
-          <button className="btn-primary w-full">
+          <button
+            className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled={!canSubmit}
+            onClick={() => canSubmit && setSubmitted(true)}
+          >
             Submit dispute
-            <ArrowRight size={18} />
+            <ArrowRight size={18} className="ml-auto" />
           </button>
           <p className="text-xs text-ink-400 text-center">
             We aim to resolve disputes within 48 hours.
