@@ -85,7 +85,7 @@ export default function BuyerOrdersPage() {
               <Package size={28} className="text-ink-200 mx-auto mb-3" />
               <p className="text-sm font-semibold text-ink">No orders yet</p>
               <p className="text-xs text-ink-400 mt-1 mb-5">Your orders will appear here once you place one.</p>
-              <Link href="/order" className="btn-primary inline-flex">
+              <Link href="/" className="btn-primary inline-flex">
                 Find sand
                 <ChevronRight size={16} className="ml-1" />
               </Link>
@@ -99,7 +99,7 @@ export default function BuyerOrdersPage() {
                 return (
                   <Link
                     key={o.id}
-                    href={isActive ? `/order/track/${o.id}` : `/order/track/${o.id}`}
+                    href="/order/tracking"
                     className="card-hover block p-4"
                   >
                     <div className="flex items-start gap-3">
