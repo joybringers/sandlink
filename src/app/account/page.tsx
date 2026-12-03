@@ -4,6 +4,7 @@ import {
   Package, ChevronRight, CheckCircle2,
   Phone, LogOut, Bell, Shield, HelpCircle, FileText
 } from "lucide-react";
+import BuyerNav from "@/components/BuyerNav";
 
 export const metadata: Metadata = { title: "My account" };
 
@@ -43,7 +44,7 @@ export default function BuyerAccountPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 pb-16">
+      <main className="flex-1 px-4 py-6 pb-24">
         <div className="page-wrapper max-w-sm mx-auto space-y-5">
 
           {/* Phone */}
@@ -126,6 +127,8 @@ export default function BuyerAccountPage() {
 
         </div>
       </main>
+
+      <BuyerNav active="account" />
 
     </div>
   );

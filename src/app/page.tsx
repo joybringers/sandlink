@@ -5,6 +5,7 @@ import {
   Mountain, Building2, Paintbrush2, Package,
   ArrowRight, CheckCircle2, Phone, Truck
 } from "lucide-react";
+import BuyerNav from "@/components/BuyerNav";
 
 export const metadata: Metadata = {
   title: "SandLink — Order sand in Ebonyi State",
@@ -232,7 +233,7 @@ export default function BuyerHomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-ink-100 px-4 py-6 text-center">
+      <footer className="border-t border-ink-100 px-4 py-6 pb-24 text-center">
         <p className="text-xs text-ink-400">
           &copy; 2026 ELMORIL LTD. All rights reserved.
         </p>
@@ -244,6 +245,8 @@ export default function BuyerHomePage() {
           ))}
         </div>
       </footer>
+
+      <BuyerNav active="home" />
 
     </div>
   );

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeft, Package, Truck, AlertTriangle,
+  Package, Truck, AlertTriangle,
   CheckCircle2, Bell, Info, Star
 } from "lucide-react";
+import BuyerNav from "@/components/BuyerNav";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -86,12 +87,6 @@ export default function NotificationsPage() {
       {/* Top bar */}
       <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
         <div className="page-wrapper flex items-center gap-3 h-16">
-          <Link
-            href="/seller/dashboard"
-            className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast"
-          >
-            <ArrowLeft size={20} />
-          </Link>
           <div className="flex-1 flex items-center gap-2">
             <h1 className="text-base font-bold text-ink">Notifications</h1>
             {unreadCount > 0 && (
@@ -104,7 +99,7 @@ export default function NotificationsPage() {
         </div>
       </header>
 
-      <main className="flex-1 pb-8">
+      <main className="flex-1 pb-24">
         <div className="page-wrapper max-w-2xl mx-auto">
 
           {NOTIFICATIONS.length === 0 ? (
@@ -149,6 +144,8 @@ export default function NotificationsPage() {
 
         </div>
       </main>
+
+      <BuyerNav active="notifications" />
 
     </div>
   );

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeft, Clock, CheckCircle2, Truck,
+  Clock, CheckCircle2, Truck,
   AlertTriangle, XCircle, ChevronRight, Package
 } from "lucide-react";
+import BuyerNav from "@/components/BuyerNav";
 
 export const metadata: Metadata = { title: "My orders" };
 
@@ -54,21 +55,12 @@ export default function BuyerOrdersPage() {
 
       {/* Top bar */}
       <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
-        <div className="page-wrapper flex items-center gap-3 h-16">
-          <Link
-            href="/"
-            className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast"
-          >
-            <ArrowLeft size={20} />
-            <span className="hidden sm:block">Home</span>
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-base font-bold text-ink">My orders</h1>
-          </div>
+        <div className="page-wrapper flex items-center h-16">
+          <h1 className="text-base font-bold text-ink">My orders</h1>
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-5 pb-16">
+      <main className="flex-1 px-4 py-5 pb-24">
         <div className="page-wrapper max-w-2xl mx-auto space-y-4">
 
           {/* Filter chips */}
@@ -143,6 +135,8 @@ export default function BuyerOrdersPage() {
 
         </div>
       </main>
+
+      <BuyerNav active="orders" />
 
     </div>
   );
