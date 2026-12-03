@@ -187,7 +187,7 @@ export default function FindSandPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-5 pb-16">
+      <main className="flex-1 py-5 pb-16">
         <div className="page-wrapper max-w-2xl mx-auto space-y-4">
 
           <p className="text-sm text-ink-500">
@@ -210,15 +210,16 @@ export default function FindSandPage() {
                     <p className="text-sm font-bold text-ink truncate">{l.sellerName}</p>
                     {l.verified && <Shield size={12} className="text-river flex-shrink-0" />}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className="flex items-center gap-1 mt-0.5">
                     <Stars rating={l.rating} />
-                    <span className="text-xs font-bold text-ink">{l.rating}</span>
+                    <span className="text-xs font-bold text-ink ml-1">{l.rating}</span>
                     <span className="text-xs text-ink-400">({l.reviewCount})</span>
-                    <span className="text-xs text-ink-300">·</span>
-                    <span className="text-xs text-ink-400">{l.responseTime}</span>
                   </div>
                 </div>
-                <ChevronRight size={15} className="text-ink-300 flex-shrink-0" />
+                <div className="text-right flex-shrink-0">
+                  <p className="text-xs text-ink-500 font-medium whitespace-nowrap">{l.responseTime}</p>
+                  <ChevronRight size={14} className="text-ink-300 mt-1 ml-auto" />
+                </div>
               </div>
 
               {/* Sand row */}

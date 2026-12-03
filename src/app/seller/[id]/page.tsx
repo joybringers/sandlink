@@ -68,31 +68,33 @@ export default function SellerProfilePage() {
       </header>
 
       {/* Hero */}
-      <div className="bg-river px-4 pt-8 pb-6">
+      <div className="bg-river pt-8 pb-6">
         <div className="page-wrapper max-w-2xl mx-auto">
           <div className="flex items-start gap-4">
-            <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center flex-shrink-0">
-              <Package size={28} className="text-white" />
+            <div className="w-14 h-14 bg-white/15 rounded-2xl flex items-center justify-center flex-shrink-0">
+              <Package size={24} className="text-white" />
             </div>
-            <div className="flex-1">
-              <h1 className="text-white text-xl font-bold">{SELLER.name}</h1>
-              <p className="text-river-100 text-sm mt-0.5">Member since {SELLER.memberSince}</p>
-              <div className="flex items-center gap-2 mt-2">
+            <div className="flex-1 min-w-0">
+              <div className="flex items-start gap-2 flex-wrap">
+                <h1 className="text-white text-lg font-bold leading-tight">{SELLER.name}</h1>
+                {SELLER.verified && (
+                  <div className="flex items-center gap-1 bg-white/20 rounded-full px-2 py-0.5 flex-shrink-0">
+                    <Shield size={11} className="text-white" />
+                    <span className="text-white text-xs font-semibold">Verified</span>
+                  </div>
+                )}
+              </div>
+              <p className="text-river-100 text-xs mt-1">Member since {SELLER.memberSince}</p>
+              <div className="flex items-center gap-1.5 mt-2">
                 <Stars rating={SELLER.rating} />
                 <span className="text-white font-bold text-sm">{SELLER.rating}</span>
-                <span className="text-river-200 text-sm">({SELLER.reviewCount} reviews)</span>
+                <span className="text-river-200 text-xs">({SELLER.reviewCount})</span>
               </div>
             </div>
-            {SELLER.verified && (
-              <div className="flex items-center gap-1.5 bg-white/15 rounded-xl px-3 py-1.5">
-                <Shield size={14} className="text-white" />
-                <span className="text-white text-xs font-semibold">Verified</span>
-              </div>
-            )}
           </div>
 
           {/* Stats strip */}
-          <div className="mt-5 grid grid-cols-3 gap-3">
+          <div className="mt-5 grid grid-cols-3 gap-2">
             {[
               { label: "Orders done",         value: String(SELLER.ordersCompleted) },
               { label: "On-time rate",         value: `${SELLER.deliverySuccess}%` },
@@ -107,7 +109,7 @@ export default function SellerProfilePage() {
         </div>
       </div>
 
-      <main className="flex-1 px-4 py-6 pb-24">
+      <main className="flex-1 py-6 pb-24">
         <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
           {/* Coverage */}
@@ -228,7 +230,7 @@ export default function SellerProfilePage() {
       </main>
 
       {/* Sticky CTA */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 py-4">
         <div className="page-wrapper max-w-2xl mx-auto">
           <Link href="/order/checkout" className="btn-primary w-full">
             Order from this seller
