@@ -66,11 +66,11 @@ export default function OrderConfirmPage() {
 
           {/* CTAs */}
           <div className="space-y-3">
-            <Link href={`/order/track/${ORDER.id}`} className="btn-primary w-full inline-flex">
+            <Link href="/order/tracking" className="btn-primary w-full inline-flex">
               Track order
               <ChevronRight size={16} className="ml-auto" />
             </Link>
-            <Link href="/order" className="w-full h-12 flex items-center justify-center border border-ink-200 text-ink-600 font-semibold rounded-2xl hover:bg-ink-50 transition-fast text-sm">
+            <Link href="/" className="w-full h-12 flex items-center justify-center border border-ink-200 text-ink-600 font-semibold rounded-2xl hover:bg-ink-50 transition-fast text-sm">
               Browse more sand
             </Link>
           </div>
