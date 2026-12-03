@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, ArrowRight, Info, Phone } from "lucide-react";
 import { TopBar } from "@/components/ui/TopBar";
@@ -15,7 +15,7 @@ export default function AddressPage() {
       />
 
       <main className="flex-1 px-4 py-6 pb-32">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           <div>
             <h1 className="text-2xl font-bold text-ink">Where do we deliver?</h1>
@@ -116,7 +116,7 @@ export default function AddressPage() {
         className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-4"
         style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
       >
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <Link href="/order/pay" className="btn-primary">
             Next: Check and pay
             <ArrowRight size={20} />

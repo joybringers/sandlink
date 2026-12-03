@@ -20,7 +20,7 @@ export default function OrderConfirmPage() {
 
       {/* River header */}
       <div className="bg-river px-4 pt-14 pb-10">
-        <div className="page-wrapper max-w-sm mx-auto text-center">
+        <div className="page-wrapper mx-auto text-center">
           <div className="w-16 h-16 bg-white/15 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle2 size={32} className="text-white" />
           </div>
@@ -30,7 +30,7 @@ export default function OrderConfirmPage() {
       </div>
 
       <main className="flex-1 px-4 py-7 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Summary */}
           <div className="card p-5">

@@ -42,7 +42,7 @@ export default function SellerRegisterPage() {
 
       {/* Step progress */}
       <div className="bg-white border-b border-ink-100 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto flex items-center gap-0">
+        <div className="page-wrapper mx-auto flex items-center gap-0">
           {STEPS.map((s, i) => (
             <div key={s.n} className="flex items-center flex-1">
               <div className="flex flex-col items-center gap-1">
@@ -70,7 +70,7 @@ export default function SellerRegisterPage() {
       </div>
 
       <main className="flex-1 px-4 py-4 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-4">
+        <div className="page-wrapper mx-auto space-y-4">
 
           {/* What you need notice */}
           <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-river-50 border border-river-100">
@@ -171,7 +171,7 @@ export default function SellerRegisterPage() {
 
       {/* Sticky footer */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <button className="btn-primary w-full">
             Continue to coverage
             <ArrowRight size={18} className="ml-auto" />

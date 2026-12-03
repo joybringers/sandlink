@@ -41,7 +41,7 @@ export default function DriverRegisterPage() {
 
       {/* Step progress */}
       <div className="bg-white border-b border-ink-100 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto flex items-center gap-0">
+        <div className="page-wrapper mx-auto flex items-center gap-0">
           {STEPS.map((s, i) => (
             <div key={s.n} className="flex items-center flex-1">
               <div className="flex flex-col items-center gap-1">
@@ -70,7 +70,7 @@ export default function DriverRegisterPage() {
 
       {/* Earning potential banner */}
       <div className="bg-river px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto flex items-center gap-3">
+        <div className="page-wrapper mx-auto flex items-center gap-3">
           <div className="w-10 h-10 bg-white/15 rounded-xl flex items-center justify-center flex-shrink-0">
             <Truck size={18} className="text-white" />
           </div>
@@ -84,7 +84,7 @@ export default function DriverRegisterPage() {
       </div>
 
       <main className="flex-1 px-4 py-6 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Requirements notice */}
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-river-50 border border-river-100">
@@ -167,7 +167,7 @@ export default function DriverRegisterPage() {
 
       {/* Sticky footer */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <button className="btn-primary w-full">
             Continue to vehicle docs
             <ArrowRight size={18} className="ml-auto" />

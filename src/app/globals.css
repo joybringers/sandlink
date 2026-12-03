@@ -116,9 +116,15 @@
     background-color: var(--color-cream);
   }
   .page-wrapper {
-    max-width: 720px;
+    max-width: 1200px;
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: 1.25rem;
+    width: 100%;
+  }
+  /* Centered narrow column for forms — stays readable on wide screens */
+  .form-col {
+    max-width: 640px;
+    margin-inline: auto;
     width: 100%;
   }
   .section { padding: 1.5rem 1rem; }

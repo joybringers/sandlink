@@ -38,7 +38,7 @@ export default function DriverDeliveryPage() {
   if (confirmed) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
-        <div className="page-wrapper max-w-sm mx-auto text-center space-y-5">
+        <div className="page-wrapper mx-auto text-center space-y-5">
           <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={40} className="text-success" />
           </div>
@@ -69,7 +69,7 @@ export default function DriverDeliveryPage() {
       </header>
 
       <main className="flex-1 px-4 py-5 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {/* Route card */}
           <div className="card p-5">

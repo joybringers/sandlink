@@ -64,7 +64,7 @@ export default function AgentPage() {
 
       {/* Header */}
       <header className="bg-river px-4 pt-10 pb-6">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-river-100 text-sm font-medium">{AGENT.id} · {AGENT.area}</p>
@@ -96,7 +96,7 @@ export default function AgentPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-24">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Open tasks */}
           <section>

@@ -38,7 +38,7 @@ export default function AdminDisputeDetailPage() {
   if (resolved) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
-        <div className="page-wrapper max-w-sm mx-auto text-center space-y-5">
+        <div className="page-wrapper mx-auto text-center space-y-5">
           <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={36} className="text-success" />
           </div>

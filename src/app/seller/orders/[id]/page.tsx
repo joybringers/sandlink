@@ -55,7 +55,7 @@ export default function SellerOrderDetailPage() {
       </header>
 
       <main className="flex-1 px-4 py-5 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {isNew && (
             <div className="flex items-center gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -157,7 +157,7 @@ export default function SellerOrderDetailPage() {
 
       {isNew && (
         <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-          <div className="page-wrapper max-w-sm mx-auto flex gap-3">
+          <div className="page-wrapper mx-auto flex gap-3">
             <button className="flex-1 h-12 flex items-center justify-center gap-2 border-2 border-danger text-danger font-semibold rounded-2xl hover:bg-red-50 transition-fast text-sm">
               <XCircle size={16} />Decline
             </button>

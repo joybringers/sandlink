@@ -57,7 +57,7 @@ export default function SellerListingsPage() {
       </header>
 
       <main className="flex-1 px-4 py-5 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto space-y-4">
+        <div className="page-wrapper mx-auto space-y-4">
 
           {/* Listings */}
           {LISTINGS.map((l) => {

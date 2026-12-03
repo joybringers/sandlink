@@ -23,7 +23,7 @@ export default function RaiseDisputePage() {
   if (submitted) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
-        <div className="page-wrapper max-w-sm mx-auto text-center space-y-5">
+        <div className="page-wrapper mx-auto text-center space-y-5">
           <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={36} className="text-amber-500" />
           </div>
@@ -62,7 +62,7 @@ export default function RaiseDisputePage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Order summary */}
           <div className="card p-5">
@@ -139,7 +139,7 @@ export default function RaiseDisputePage() {
 
       {/* Sticky submit */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto flex gap-3">
+        <div className="page-wrapper mx-auto flex gap-3">
           <Link
             href={`/order/track/${orderId}`}
             className="h-12 px-5 flex items-center justify-center border border-ink-200 text-ink-600 font-semibold rounded-2xl hover:bg-ink-50 transition-fast text-sm flex-shrink-0"

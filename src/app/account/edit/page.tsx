@@ -25,7 +25,7 @@ export default function AccountEditPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-32">
-        <div className="page-wrapper max-w-sm mx-auto space-y-7">
+        <div className="page-wrapper mx-auto space-y-7">
 
           <div>
             <h2 className="text-2xl font-bold text-ink">Your details</h2>
@@ -105,7 +105,7 @@ export default function AccountEditPage() {
         className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-4"
         style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
       >
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <button className="btn-primary w-full">
             Save changes
             <ArrowRight size={20} />

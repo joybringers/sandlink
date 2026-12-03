@@ -62,7 +62,7 @@ export default function TermsPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <p className="text-xs text-ink-400 mb-6">Last updated: 18 November 2026</p>
           <div className="space-y-6">
             {SECTIONS.map((s) => (

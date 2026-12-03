@@ -67,7 +67,7 @@ export default function PlaceOrderPage() {
       </header>
 
       <main className="flex-1 px-4 py-4 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
 
           {/* ---- STEP 1 ---- */}
           {step === 1 && (
@@ -184,7 +184,7 @@ export default function PlaceOrderPage() {
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           {step < 3 ? (
             <button
               className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"

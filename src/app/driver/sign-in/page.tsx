@@ -10,7 +10,7 @@ export default function DriverSignInPage() {
 
       {/* River header */}
       <div className="bg-river px-4 pt-14 pb-10">
-        <div className="page-wrapper max-w-sm mx-auto text-center">
+        <div className="page-wrapper mx-auto text-center">
           <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Truck size={28} className="text-white" />
           </div>
@@ -22,7 +22,7 @@ export default function DriverSignInPage() {
       </div>
 
       <main className="flex-1 px-4 py-8">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {/* Phone input */}
           <div>

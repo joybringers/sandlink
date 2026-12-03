@@ -85,7 +85,7 @@ export default function BuyerHomePage() {
 
       {/* Sticky top header */}
       <header className="sticky top-0 z-40 bg-river shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-3">
+        <div className="max-w-screen-xl mx-auto px-4 h-14 flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2 flex-shrink-0">
             <div className="w-7 h-7 bg-white/15 rounded-lg flex items-center justify-center">
               <Package size={14} className="text-white" />
@@ -115,7 +115,7 @@ export default function BuyerHomePage() {
       </header>
 
       {/* Page body */}
-      <div className="flex flex-1 max-w-5xl mx-auto w-full">
+      <div className="flex flex-1 max-w-screen-xl mx-auto w-full">
 
         {/* ---- Sidebar (desktop only) ---- */}
         <aside className="hidden md:flex flex-col w-56 flex-shrink-0 border-r border-ink-100 py-5 px-3 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto bg-white">

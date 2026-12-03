@@ -52,7 +52,7 @@ export default function DeliveryConfirmPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Driver arrived banner */}
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-green-50 border border-green-200">
@@ -141,7 +141,7 @@ export default function DeliveryConfirmPage() {
 
       {/* Confirm button */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto space-y-3">
+        <div className="page-wrapper mx-auto space-y-3">
           <button
             disabled={!complete}
             className={`btn-primary w-full ${!complete ? "opacity-40 cursor-not-allowed" : ""}`}

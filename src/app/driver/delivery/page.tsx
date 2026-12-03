@@ -23,7 +23,7 @@ export default function DriverDeliveryPage() {
       <TopBar title="Active delivery" />
 
       <main className="flex-1 px-4 py-6 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {/* Order badge */}
           <div

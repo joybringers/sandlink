@@ -46,7 +46,7 @@ export default function DriverAccountPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {/* Profile card */}
           <div className="card p-5 text-center">

@@ -34,7 +34,7 @@ export default function ReviewPage() {
       <TopBar title="Leave a review" back={{ href: "/account" }} />
 
       <main className="flex-1 px-4 py-6 pb-36">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           <div>
             <h1 className="text-2xl font-bold text-ink">How was your order?</h1>
@@ -154,7 +154,7 @@ export default function ReviewPage() {
 
       {/* Sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto flex gap-3">
+        <div className="page-wrapper mx-auto flex gap-3">
           <button className="btn-primary flex-1">
             Submit review
             <ArrowRight size={18} />

@@ -34,7 +34,7 @@ export default function NewListingPage() {
       </header>
 
       <main className="flex-1 px-4 py-4 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {/* Sand type */}
           <section>
@@ -110,7 +110,7 @@ export default function NewListingPage() {
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto flex gap-3">
+        <div className="page-wrapper mx-auto flex gap-3">
           <Link href="/seller/listings" className="h-12 px-5 flex items-center justify-center border border-ink-200 text-ink-600 font-semibold rounded-2xl hover:bg-ink-50 transition-fast text-sm flex-shrink-0">Cancel</Link>
           <button className="btn-primary flex-1">Add listing <ArrowRight size={18} className="ml-auto" /></button>
         </div>

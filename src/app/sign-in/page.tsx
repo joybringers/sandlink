@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Package, ArrowRight } from "lucide-react";
 
@@ -10,7 +10,7 @@ export default function BuyerSignInPage() {
 
       {/* River header */}
       <div className="bg-river px-4 pt-14 pb-10">
-        <div className="page-wrapper max-w-sm mx-auto text-center">
+        <div className="page-wrapper mx-auto text-center">
           <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Package size={28} className="text-white" />
           </div>
@@ -20,7 +20,7 @@ export default function BuyerSignInPage() {
       </div>
 
       <main className="flex-1 px-4 py-8">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Phone number */}
           <div>

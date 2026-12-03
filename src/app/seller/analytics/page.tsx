@@ -60,7 +60,7 @@ export default function SellerAnalyticsPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* KPI cards */}
           <div className="grid grid-cols-2 gap-3">

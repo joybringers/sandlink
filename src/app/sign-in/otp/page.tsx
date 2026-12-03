@@ -40,7 +40,7 @@ export default function OtpPage() {
       </header>
 
       <main className="flex-1 flex flex-col px-4 py-10">
-        <div className="page-wrapper max-w-sm mx-auto w-full flex flex-col flex-1">
+        <div className="page-wrapper mx-auto w-full flex flex-col flex-1">
 
           <div className="flex justify-center mb-8">
             <Logo variant="mark" size="md" />

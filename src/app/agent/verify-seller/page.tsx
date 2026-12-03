@@ -45,7 +45,7 @@ export default function AgentVerifySellerPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-36">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           {/* Seller to visit */}
           <div className="card p-5">
@@ -181,7 +181,7 @@ export default function AgentVerifySellerPage() {
 
       {/* Sticky submit */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <button className="btn-primary w-full">
             Submit field report
             <ArrowRight size={18} />

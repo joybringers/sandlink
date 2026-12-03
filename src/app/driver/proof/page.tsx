@@ -10,7 +10,7 @@ export default function DriverProofPage() {
       <TopBar back={{ href: "/driver/delivery", label: "My delivery" }} title="Delivery proof" />
 
       <main className="flex-1 px-4 py-6 pb-32">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           <div>
             <h1 className="text-2xl font-bold text-ink">Proof of delivery</h1>
@@ -74,7 +74,7 @@ export default function DriverProofPage() {
         className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-4"
         style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
       >
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <button className="btn-primary w-full">
             Submit proof and confirm delivery
             <ArrowRight size={20} />

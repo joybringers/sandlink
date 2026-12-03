@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   CheckCircle2, Clock, Phone, Truck,
@@ -14,7 +14,7 @@ const ORDER_DETAILS = [
   { label: "Sand",          value: "Sharp Sand · 1 load · 5 tonne truck" },
   { label: "Delivery slot", value: "Wed 19 Nov · Morning (8:00 – 12:00)" },
   { label: "To",            value: "Kpirikpiri, Abakaliki" },
-  { label: "Payment",       value: "₦21,000 (card)" },
+  { label: "Payment",       value: "?21,000 (card)" },
 ];
 
 const DELIVERY_CODE = ["7", "2", "4", "9"];
@@ -25,7 +25,7 @@ export default function TrackingPage() {
       <TopBar title="My order" />
 
       <main className="flex-1 px-4 py-6 pb-24">
-        <div className="page-wrapper max-w-sm mx-auto space-y-5">
+        <div className="page-wrapper mx-auto space-y-5">
 
           {/* Order placed banner */}
           <div
@@ -37,7 +37,7 @@ export default function TrackingPage() {
             </div>
             <h1 className="text-xl font-bold text-white mb-1">Order placed!</h1>
             <p className="text-river-200 text-base">
-              Your payment of {"₦"}21,000 is held safely.
+              Your payment of {"?"}21,000 is held safely.
             </p>
             <div className="mt-4 bg-white/10 rounded-2xl px-4 py-2 inline-block">
               <p className="text-xs text-river-200">Order number</p>

@@ -35,7 +35,7 @@ export default function RaiseDisputePage() {
       <TopBar title="Raise a dispute" back={{ href: "/order/tracking" }} />
 
       <main className="flex-1 px-4 py-6 pb-36">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           <div>
             <h1 className="text-2xl font-bold text-ink">Something went wrong?</h1>
@@ -138,7 +138,7 @@ export default function RaiseDisputePage() {
 
       {/* Sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto space-y-3">
+        <div className="page-wrapper mx-auto space-y-3">
           <button className="btn-primary w-full">
             Submit dispute
             <ArrowRight size={18} />

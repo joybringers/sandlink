@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Phone, Mail, MessageSquare, ChevronRight } from "lucide-react";
 
@@ -46,7 +46,7 @@ export default function HelpPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-16">
-        <div className="page-wrapper max-w-sm mx-auto space-y-7">
+        <div className="page-wrapper mx-auto space-y-7">
 
           {/* Contact */}
           <div className="card overflow-hidden">

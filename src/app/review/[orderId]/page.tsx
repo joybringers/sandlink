@@ -16,7 +16,7 @@ export default function LeaveReviewPage() {
   if (submitted) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
-        <div className="page-wrapper max-w-sm mx-auto text-center space-y-5">
+        <div className="page-wrapper mx-auto text-center space-y-5">
           <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto">
             <CheckCircle2 size={36} className="text-success" />
           </div>
@@ -52,7 +52,7 @@ export default function LeaveReviewPage() {
       </header>
 
       <main className="flex-1 px-4 py-6 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-7">
+        <div className="page-wrapper mx-auto space-y-7">
 
           {/* Order summary */}
           <div className="card p-5">
@@ -141,7 +141,7 @@ export default function LeaveReviewPage() {
 
       {/* Sticky submit */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
-        <div className="page-wrapper max-w-sm mx-auto">
+        <div className="page-wrapper mx-auto">
           <button
             className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
             disabled={rating === 0}

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   CheckCircle2, Shield, CreditCard, Smartphone,
@@ -21,7 +21,7 @@ const ORDER_ROWS = [
 ];
 
 function fmt(n: number) {
-  return "₦" + n.toLocaleString("en-NG");
+  return "?" + n.toLocaleString("en-NG");
 }
 
 export default function PayPage() {
@@ -34,7 +34,7 @@ export default function PayPage() {
       />
 
       <main className="flex-1 px-4 py-6 pb-36">
-        <div className="page-wrapper max-w-sm mx-auto space-y-6">
+        <div className="page-wrapper mx-auto space-y-6">
 
           <div>
             <h1 className="text-2xl font-bold text-ink">Check and pay</h1>
@@ -144,7 +144,7 @@ export default function PayPage() {
         className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-4"
         style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
       >
-        <div className="page-wrapper max-w-sm mx-auto space-y-3">
+        <div className="page-wrapper mx-auto space-y-3">
           <div className="flex items-center justify-center gap-2 text-sm text-ink-500">
             <Shield size={14} />
             <span>{fmt(21000)} held safely until delivery</span>
