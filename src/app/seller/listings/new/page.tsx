@@ -33,25 +33,25 @@ export default function NewListingPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 pb-28">
-        <div className="page-wrapper max-w-sm mx-auto space-y-7">
+      <main className="flex-1 px-4 py-4 pb-28">
+        <div className="page-wrapper max-w-sm mx-auto space-y-5">
 
           {/* Sand type */}
           <section>
-            <h2 className="text-base font-bold text-ink mb-3">Sand type</h2>
-            <div className="space-y-2">
+            <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">Sand type</h2>
+            <div className="space-y-1.5">
               {SAND_TYPES.map(({ value, label, igbo, Icon, hint }) => (
                 <label
                   key={value}
-                  className="flex items-start gap-3 p-4 rounded-2xl border-2 border-ink-100 bg-white cursor-pointer hover:border-river-200 has-[:checked]:border-river has-[:checked]:bg-river-50 transition-fast"
+                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 border-ink-100 bg-white cursor-pointer hover:border-river-200 has-[:checked]:border-river has-[:checked]:bg-river-50 transition-fast"
                 >
-                  <input type="radio" name="sandType" value={value} className="mt-1 accent-river flex-shrink-0" />
-                  <div className="w-9 h-9 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Icon size={16} className="text-river" />
+                  <input type="radio" name="sandType" value={value} className="accent-river flex-shrink-0" />
+                  <div className="w-8 h-8 bg-river-50 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Icon size={14} className="text-river" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-ink">{label} <span className="font-normal text-ink-400 text-xs">({igbo})</span></p>
-                    <p className="text-xs text-ink-400 mt-0.5">{hint}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-bold text-ink leading-tight">{label} <span className="font-normal text-ink-400 text-xs">({igbo})</span></p>
+                    <p className="text-xs text-ink-400">{hint}</p>
                   </div>
                 </label>
               ))}
@@ -60,20 +60,20 @@ export default function NewListingPage() {
 
           {/* Pricing */}
           <section>
-            <h2 className="text-base font-bold text-ink mb-4">Pricing</h2>
-            <div className="space-y-4">
+            <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">Pricing</h2>
+            <div className="space-y-3">
               {[{ id: "p5t", label: "Price per 5-tonne load", ph: "21000" }, { id: "p10t", label: "Price per 10-tonne load", ph: "36000" }].map(({ id, label, ph }) => (
                 <div key={id}>
                   <label htmlFor={id} className="input-label">{label}</label>
-                  <div className="flex items-stretch gap-2">
-                    <div className="flex items-center px-4 bg-white border border-ink-200 rounded-2xl text-sm font-bold text-ink-500 flex-shrink-0 select-none h-13">₦</div>
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center px-3 bg-white border border-ink-200 rounded-[0.625rem] text-sm font-bold text-ink-500 flex-shrink-0 select-none h-11">₦</div>
                     <input id={id} type="number" inputMode="numeric" placeholder={ph} min={1000} step={500} className="input flex-1" />
                   </div>
                 </div>
               ))}
-              <div className="flex items-start gap-3 p-4 rounded-2xl bg-river-50 border border-river-100">
+              <div className="flex items-start gap-2.5 px-3 py-2.5 rounded-xl bg-river-50 border border-river-100">
                 <Info size={13} className="text-river flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-ink-600 leading-relaxed">SandLink deducts a 6% platform fee. Your payout is 94% of the price you set.</p>
+                <p className="text-xs text-ink-600">SandLink deducts a 6% platform fee. Your payout is 94% of the price you set.</p>
               </div>
             </div>
           </section>
@@ -88,13 +88,13 @@ export default function NewListingPage() {
 
           {/* LGA coverage */}
           <section>
-            <h2 className="text-base font-bold text-ink mb-2">Delivery coverage</h2>
-            <p className="text-xs text-ink-400 mb-3">Select every LGA you can deliver this sand type to.</p>
-            <div className="grid grid-cols-2 gap-2">
+            <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-1.5">Delivery coverage</h2>
+            <p className="text-xs text-ink-400 mb-2">Select every LGA you can deliver to.</p>
+            <div className="grid grid-cols-2 gap-1.5">
               {LGAS.map((lga) => (
-                <label key={lga} className="flex items-center gap-2.5 p-3 bg-white rounded-xl border border-ink-100 cursor-pointer hover:border-river hover:bg-river-50/30 transition-fast">
-                  <input type="checkbox" name="lgas" value={lga} className="w-4 h-4 accent-river flex-shrink-0" />
-                  <span className="text-sm font-semibold text-ink">{lga}</span>
+                <label key={lga} className="flex items-center gap-2 px-2.5 py-2 bg-white rounded-lg border border-ink-100 cursor-pointer hover:border-river hover:bg-river-50/30 transition-fast">
+                  <input type="checkbox" name="lgas" value={lga} className="w-3.5 h-3.5 accent-river flex-shrink-0" />
+                  <span className="text-xs font-semibold text-ink">{lga}</span>
                 </label>
               ))}
             </div>
@@ -103,7 +103,7 @@ export default function NewListingPage() {
           {/* Description */}
           <section>
             <label htmlFor="desc" className="input-label">Description <span className="font-normal text-ink-400">(optional)</span></label>
-            <textarea id="desc" rows={3} className="input h-auto py-3 leading-relaxed resize-none" placeholder="Describe your sand quality, sourcing, or any other detail&hellip;" />
+            <textarea id="desc" rows={3} className="input h-auto py-2.5 leading-relaxed resize-none" placeholder="Describe your sand quality, sourcing, or any other detail&hellip;" />
           </section>
 
         </div>

@@ -66,28 +66,28 @@ export default function PlaceOrderPage() {
         </div>
       </header>
 
-      <main className="flex-1 px-4 py-6 pb-28">
+      <main className="flex-1 px-4 py-4 pb-28">
         <div className="page-wrapper max-w-sm mx-auto">
 
           {/* ---- STEP 1 ---- */}
           {step === 1 && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <section>
-                <h2 className="text-base font-bold text-ink mb-3">Choose sand type</h2>
-                <div className="space-y-2">
+                <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">Sand type</h2>
+                <div className="space-y-1.5">
                   {SANDS.map(({ type, label, igbo, Icon, p5t, p10t }) => (
                     <button
                       key={type}
                       onClick={() => setSand(type)}
-                      className={`w-full text-left p-4 rounded-2xl border-2 transition-fast ${sand === type ? "border-river bg-river-50" : "border-ink-100 bg-white hover:border-river-200"}`}
+                      className={`w-full text-left px-3 py-2.5 rounded-xl border-2 transition-fast ${sand === type ? "border-river bg-river-50" : "border-ink-100 bg-white hover:border-river-200"}`}
                     >
-                      <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${sand === type ? "bg-river" : "bg-river-50"}`}>
-                          <Icon size={18} className={sand === type ? "text-white" : "text-river"} />
+                      <div className="flex items-center gap-2.5">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${sand === type ? "bg-river" : "bg-river-50"}`}>
+                          <Icon size={15} className={sand === type ? "text-white" : "text-river"} />
                         </div>
                         <div className="flex-1">
-                          <p className="text-sm font-bold text-ink">{label} <span className="font-normal text-ink-400 text-xs">({igbo})</span></p>
-                          <p className="text-xs text-ink-400 mt-0.5">{fmt(p5t)} / 5T &nbsp;·&nbsp; {fmt(p10t)} / 10T</p>
+                          <p className="text-sm font-bold text-ink leading-tight">{label} <span className="font-normal text-ink-400 text-xs">({igbo})</span></p>
+                          <p className="text-xs text-ink-400">{fmt(p5t)} / 5T &nbsp;·&nbsp; {fmt(p10t)} / 10T</p>
                         </div>
                         <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 flex items-center justify-center ${sand === type ? "border-river" : "border-ink-200"}`}>
                           {sand === type && <div className="w-2 h-2 rounded-full bg-river" />}
@@ -100,18 +100,18 @@ export default function PlaceOrderPage() {
 
               {sand && (
                 <section>
-                  <h2 className="text-base font-bold text-ink mb-3">How many loads?</h2>
-                  <div className="space-y-3">
+                  <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">How many loads?</h2>
+                  <div className="space-y-2">
                     {([["5-tonne loads", loads5t, setLoads5t, chosen!.p5t], ["10-tonne loads", loads10t, setLoads10t, chosen!.p10t]] as [string, number, (n: number) => void, number][]).map(([label, val, set, price]) => (
-                      <div key={label} className="card p-4 flex items-center gap-4">
+                      <div key={label} className="bg-white border border-ink-100 rounded-xl px-3 py-2.5 flex items-center gap-3">
                         <div className="flex-1">
                           <p className="text-sm font-bold text-ink">{label}</p>
-                          <p className="text-xs text-ink-400 mt-0.5">{fmt(price)} each</p>
+                          <p className="text-xs text-ink-400">{fmt(price)} each</p>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <button onClick={() => set(Math.max(0, val - 1))} className="w-9 h-9 rounded-xl border-2 border-ink-200 flex items-center justify-center text-lg font-bold text-ink-400 hover:border-river hover:text-river transition-fast">-</button>
-                          <span className="w-6 text-center text-base font-black text-ink">{val}</span>
-                          <button onClick={() => set(Math.min(10, val + 1))} className="w-9 h-9 rounded-xl border-2 border-ink-200 flex items-center justify-center text-lg font-bold text-ink-400 hover:border-river hover:text-river transition-fast">+</button>
+                        <div className="flex items-center gap-2">
+                          <button onClick={() => set(Math.max(0, val - 1))} className="w-8 h-8 rounded-lg border border-ink-200 flex items-center justify-center text-base font-bold text-ink-400 hover:border-river hover:text-river transition-fast">-</button>
+                          <span className="w-5 text-center text-sm font-black text-ink">{val}</span>
+                          <button onClick={() => set(Math.min(10, val + 1))} className="w-8 h-8 rounded-lg border border-ink-200 flex items-center justify-center text-base font-bold text-ink-400 hover:border-river hover:text-river transition-fast">+</button>
                         </div>
                       </div>
                     ))}
@@ -121,15 +121,15 @@ export default function PlaceOrderPage() {
 
               {totalLoads > 0 && (
                 <section>
-                  <h2 className="text-base font-bold text-ink mb-3">Delivery slot</h2>
+                  <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">Delivery slot</h2>
                   <div className="grid grid-cols-2 gap-2">
                     {["AM", "PM"].map((s) => (
-                      <button key={s} onClick={() => setSlot(s)} className={`h-12 rounded-2xl border-2 text-sm font-bold transition-fast ${slot === s ? "border-river bg-river text-white" : "border-ink-100 bg-white text-ink hover:border-river"}`}>
-                        {s === "AM" ? "Morning (08:00–12:00)" : "Afternoon (12:00–17:00)"}
+                      <button key={s} onClick={() => setSlot(s)} className={`h-10 rounded-xl border-2 text-sm font-bold transition-fast ${slot === s ? "border-river bg-river text-white" : "border-ink-100 bg-white text-ink hover:border-river"}`}>
+                        {s === "AM" ? "Morning" : "Afternoon"}
                       </button>
                     ))}
                   </div>
-                  <p className="text-xs text-ink-400 mt-2">Deliveries are made the following business day.</p>
+                  <p className="text-xs text-ink-400 mt-1.5">Next business day · 08:00–17:00</p>
                 </section>
               )}
             </div>
