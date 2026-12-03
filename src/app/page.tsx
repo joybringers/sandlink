@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Search, Star, Package, ArrowRight,
   Mountain, Waves, Layers, CheckCircle2,
-  MapPin, Truck, Shield, Phone,
+  MapPin, Truck, Shield, Phone, User,
 } from "lucide-react";
 import BuyerNav from "@/components/BuyerNav";
 
@@ -102,12 +102,16 @@ export default function BuyerHomePage() {
             />
           </div>
 
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <div className="hidden sm:flex items-center gap-1.5 text-river-100 text-xs">
               <Shield size={12} className="text-river-200" />
               <span>Escrow protected</span>
             </div>
-            <Link href="/sign-in" className="text-river-100 text-sm font-semibold hover:text-white transition-fast">
+            <Link
+              href="/sign-in"
+              className="flex items-center gap-1.5 h-8 px-3 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold rounded-xl transition-fast"
+            >
+              <User size={13} />
               Sign in
             </Link>
           </div>
