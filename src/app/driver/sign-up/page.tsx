@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  ArrowLeft, ArrowRight, Phone, Truck,
-  Upload, CheckCircle2
-} from "lucide-react";
-import { Logo } from "@/components/ui/Logo";
+"use client";
 
-export const metadata: Metadata = { title: "Driver registration" };
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Phone, Truck, Upload, CheckCircle2 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 
 const LGAS = [
   "Abakaliki", "Afikpo North", "Afikpo South", "Ebonyi",
@@ -14,16 +11,63 @@ const LGAS = [
   "Izzi", "Ohaukwu", "Ohaozara", "Onicha",
 ];
 
-const STEPS = ["Personal details", "Truck details", "Documents"];
-
 const BENEFITS = [
-  "Earn per delivery — paid weekly",
+  "Earn per delivery \u2014 paid weekly",
   "Choose your own working days",
   "Free onboarding and training",
   "Dedicated operations support line",
 ];
 
+const DOC_LIST = [
+  { id: "d1", label: "Government-issued ID", hint: "NIN card, voter\u2019s card, passport or driver\u2019s licence" },
+  { id: "d2", label: "Vehicle registration document", hint: "Current road-worthiness certificate" },
+  { id: "d3", label: "Driver\u2019s licence", hint: "Must cover commercial vehicles" },
+];
+
 export default function DriverSignUpPage() {
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [lga, setLga] = useState("");
+  const [plate, setPlate] = useState("");
+  const [truckType, setTruckType] = useState("");
+  const [truckYear, setTruckYear] = useState("");
+  const [docs, setDocs] = useState<Record<string, string>>({});
+  const [agreed, setAgreed] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const allDocsUploaded = DOC_LIST.every((d) => docs[d.id]);
+  const isValid =
+    fullName.trim().length > 1 &&
+    phone.replace(/\D/g, "").length >= 10 &&
+    lga !== "" &&
+    plate.trim().length >= 5 &&
+    truckType !== "" &&
+    truckYear.length === 4 &&
+    allDocsUploaded &&
+    agreed;
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center">
+        <div className="w-16 h-16 bg-river/10 rounded-full flex items-center justify-center mb-5">
+          <CheckCircle2 size={32} className="text-river" />
+        </div>
+        <h1 className="text-xl font-bold text-ink mb-2">Application submitted</h1>
+        <p className="text-sm text-ink-500 mb-1">Your reference number is:</p>
+        <p className="text-base font-black text-river mb-5">
+          DRV-2026-{Math.floor(10000 + Math.random() * 90000)}
+        </p>
+        <p className="text-xs text-ink-400 max-w-xs leading-relaxed mb-7">
+          We review applications within 24 hours and will call you on the number you provided once approved.
+        </p>
+        <Link href="/driver/sign-in" className="btn-primary inline-flex">
+          Go to driver sign in
+          <ArrowRight size={16} className="ml-auto" />
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
 
@@ -69,32 +113,21 @@ export default function DriverSignUpPage() {
             </div>
           </div>
 
-          {/* Step indicator */}
-          <div className="flex items-center gap-2">
-            {STEPS.map((s, i) => (
-              <div key={s} className="flex items-center gap-2 flex-1">
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                  i === 0 ? "bg-river text-white" : "bg-ink-100 text-ink-400"
-                }`}>
-                  {i + 1}
-                </div>
-                <span className={`text-xs font-medium truncate ${i === 0 ? "text-river" : "text-ink-300"}`}>
-                  {s}
-                </span>
-                {i < STEPS.length - 1 && <div className="flex-1 h-px bg-ink-100 mx-1" />}
-              </div>
-            ))}
-          </div>
-
-          {/* Step 1 — Personal details */}
+          {/* Personal details */}
           <section>
             <h2 className="text-lg font-bold text-ink mb-5">Personal details</h2>
             <div className="space-y-5">
               <div>
                 <label htmlFor="name" className="input-label">Full name</label>
-                <input id="name" type="text" placeholder="As on your ID" className="input" />
+                <input
+                  id="name"
+                  type="text"
+                  placeholder="As on your ID"
+                  className="input"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
               </div>
-
               <div>
                 <label htmlFor="phone" className="input-label">
                   <span className="flex items-center gap-1.5">
@@ -112,14 +145,20 @@ export default function DriverSignUpPage() {
                     inputMode="tel"
                     placeholder="80X XXX XXXX"
                     className="input pl-16"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                   />
                 </div>
               </div>
-
               <div>
                 <label htmlFor="lga" className="input-label">Operating LGA</label>
-                <select id="lga" className="input text-ink bg-white" defaultValue="">
-                  <option value="" disabled>Choose LGA&hellip;</option>
+                <select
+                  id="lga"
+                  className="input text-ink bg-white"
+                  value={lga}
+                  onChange={(e) => setLga(e.target.value)}
+                >
+                  <option value="">Choose LGA&hellip;</option>
                   {LGAS.map((l) => <option key={l}>{l}</option>)}
                 </select>
                 <p className="text-xs text-ink-400 mt-2">
@@ -129,7 +168,7 @@ export default function DriverSignUpPage() {
             </div>
           </section>
 
-          {/* Step 2 — Truck details */}
+          {/* Truck details */}
           <section>
             <h2 className="text-lg font-bold text-ink mb-5">Truck details</h2>
             <div className="space-y-5">
@@ -140,19 +179,24 @@ export default function DriverSignUpPage() {
                   type="text"
                   placeholder="e.g. BID 342 EF"
                   className="input uppercase"
+                  value={plate}
+                  onChange={(e) => setPlate(e.target.value.toUpperCase())}
                 />
               </div>
-
               <div>
                 <label htmlFor="truck-type" className="input-label">Truck type</label>
-                <select id="truck-type" className="input text-ink bg-white" defaultValue="">
-                  <option value="" disabled>Choose&hellip;</option>
+                <select
+                  id="truck-type"
+                  className="input text-ink bg-white"
+                  value={truckType}
+                  onChange={(e) => setTruckType(e.target.value)}
+                >
+                  <option value="">Choose&hellip;</option>
                   <option value="5t">5-tonne flatbed</option>
                   <option value="10t">10-tonne flatbed</option>
                   <option value="10t-tipper">10-tonne tipper</option>
                 </select>
               </div>
-
               <div>
                 <label htmlFor="truck-year" className="input-label">Year of manufacture</label>
                 <input
@@ -163,33 +207,46 @@ export default function DriverSignUpPage() {
                   min={1990}
                   max={2026}
                   className="input"
+                  value={truckYear}
+                  onChange={(e) => setTruckYear(e.target.value)}
                 />
               </div>
             </div>
           </section>
 
-          {/* Step 3 — Documents */}
+          {/* Documents */}
           <section>
             <h2 className="text-lg font-bold text-ink mb-2">Documents</h2>
             <p className="text-sm text-ink-500 mb-5">
               Upload clear photos of each document. All must be current and valid.
             </p>
             <div className="space-y-4">
-              {[
-                { id: "d1", label: "Government-issued ID", hint: "NIN card, voter’s card, passport or driver’s licence" },
-                { id: "d2", label: "Vehicle registration document", hint: "Current road-worthiness certificate" },
-                { id: "d3", label: "Driver’s licence", hint: "Must cover commercial vehicles" },
-              ].map((d) => (
+              {DOC_LIST.map((d) => (
                 <div key={d.id}>
                   <p className="input-label">{d.label}</p>
                   <p className="text-xs text-ink-400 mb-2">{d.hint}</p>
                   <label
-                    htmlFor={d.id}
-                    className="flex items-center gap-3 border-2 border-dashed border-ink-200 rounded-2xl px-4 py-4 cursor-pointer hover:bg-ink-50 transition-fast"
+                    htmlFor={`file-${d.id}`}
+                    className={`flex items-center gap-3 border-2 border-dashed rounded-2xl px-4 py-4 cursor-pointer transition-fast ${
+                      docs[d.id] ? "border-river bg-river-50/30" : "border-ink-200 hover:bg-ink-50"
+                    }`}
                   >
-                    <Upload size={18} className="text-ink-400 flex-shrink-0" />
-                    <span className="text-sm text-ink-500">Upload photo or PDF</span>
-                    <input id={d.id} type="file" accept="image/*,.pdf" className="sr-only" />
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${docs[d.id] ? "bg-river text-white" : "bg-ink-50 text-ink-400"}`}>
+                      {docs[d.id] ? <CheckCircle2 size={16} /> : <Upload size={16} />}
+                    </div>
+                    <span className={`text-sm flex-1 truncate ${docs[d.id] ? "font-semibold text-river" : "text-ink-500"}`}>
+                      {docs[d.id] ?? "Upload photo or PDF"}
+                    </span>
+                    <input
+                      id={`file-${d.id}`}
+                      type="file"
+                      accept="image/*,.pdf"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) setDocs((prev) => ({ ...prev, [d.id]: file.name }));
+                      }}
+                    />
                   </label>
                 </div>
               ))}
@@ -198,7 +255,12 @@ export default function DriverSignUpPage() {
 
           {/* Agreement */}
           <label className="flex items-start gap-3 cursor-pointer">
-            <input type="checkbox" className="w-5 h-5 mt-0.5 accent-river flex-shrink-0" />
+            <input
+              type="checkbox"
+              className="w-5 h-5 mt-0.5 accent-river flex-shrink-0"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+            />
             <span className="text-sm text-ink-600 leading-relaxed">
               I confirm that all information and documents I have provided are accurate and genuine.
               I have read and agree to the{" "}
@@ -218,7 +280,11 @@ export default function DriverSignUpPage() {
         style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
       >
         <div className="page-wrapper mx-auto">
-          <button className="btn-primary w-full">
+          <button
+            className="btn-primary w-full"
+            disabled={!isValid}
+            onClick={() => setSubmitted(true)}
+          >
             Submit application
             <ArrowRight size={20} />
           </button>

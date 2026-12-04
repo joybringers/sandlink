@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2, Shield, CreditCard, Smartphone,
   Lock, Info
 } from "lucide-react";
 import { TopBar } from "@/components/ui/TopBar";
 
-export const metadata: Metadata = { title: "Check and pay" };
+function fmt(n: number) {
+  return "\u20A6" + n.toLocaleString("en-NG");
+}
 
 const PAY_METHODS = [
   { id: "card",  Icon: CreditCard,  label: "Card",          sub: "Visa, Mastercard" },
@@ -15,16 +20,17 @@ const PAY_METHODS = [
 ];
 
 const ORDER_ROWS = [
-  { label: "Sharp Sand · 5 tonne truck",  value: "1 load" },
-  { label: "Delivery slot",                     value: "Wed 19 Nov · Morning" },
-  { label: "Delivery to",                       value: "Abakaliki · Kpirikpiri" },
+  { label: "Sharp Sand \u00B7 5 tonne truck",  value: "1 load" },
+  { label: "Delivery slot",                    value: "Wed 19 Nov \u00B7 Morning" },
+  { label: "Delivery to",                      value: "Abakaliki \u00B7 Kpirikpiri" },
 ];
 
-function fmt(n: number) {
-  return "?" + n.toLocaleString("en-NG");
-}
+const TOTAL = 21000;
 
 export default function PayPage() {
+  const router = useRouter();
+  const [payMethod, setPayMethod] = useState("card");
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <TopBar
@@ -69,7 +75,7 @@ export default function PayPage() {
               </div>
               <div className="flex justify-between text-lg font-bold text-ink pt-1 border-t border-ink-200">
                 <span>Total you pay</span>
-                <span>{fmt(21000)}</span>
+                <span>{fmt(TOTAL)}</span>
               </div>
               <div className="flex items-start gap-1.5 text-xs text-ink-400 pt-1">
                 <Info size={12} className="flex-shrink-0 mt-0.5" />
@@ -82,36 +88,34 @@ export default function PayPage() {
           <div>
             <label className="input-label">How do you want to pay?</label>
             <div className="space-y-2">
-              {PAY_METHODS.map((m, i) => (
-                <label
-                  key={m.id}
-                  className={`card flex items-center gap-4 p-4 cursor-pointer transition-all ${
-                    i === 0 ? "ring-2 ring-river" : "hover:shadow-card-hover"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="payment"
-                    value={m.id}
-                    defaultChecked={i === 0}
-                    className="sr-only"
-                  />
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                      i === 0 ? "bg-river-50" : "bg-ink-50"
+              {PAY_METHODS.map((m) => {
+                const active = payMethod === m.id;
+                return (
+                  <label
+                    key={m.id}
+                    className={`card flex items-center gap-4 p-4 cursor-pointer transition-all ${
+                      active ? "ring-2 ring-river" : "hover:shadow-card-hover"
                     }`}
                   >
-                    <m.Icon size={20} className={i === 0 ? "text-river" : "text-ink-400"} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="text-base font-semibold text-ink">{m.label}</p>
-                    <p className="text-sm text-ink-400">{m.sub}</p>
-                  </div>
-                  {i === 0 && (
-                    <CheckCircle2 size={20} className="text-river" />
-                  )}
-                </label>
-              ))}
+                    <input
+                      type="radio"
+                      name="payment"
+                      value={m.id}
+                      checked={active}
+                      onChange={() => setPayMethod(m.id)}
+                      className="sr-only"
+                    />
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${active ? "bg-river-50" : "bg-ink-50"}`}>
+                      <m.Icon size={20} className={active ? "text-river" : "text-ink-400"} />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-base font-semibold text-ink">{m.label}</p>
+                      <p className="text-sm text-ink-400">{m.sub}</p>
+                    </div>
+                    {active && <CheckCircle2 size={20} className="text-river" />}
+                  </label>
+                );
+              })}
             </div>
           </div>
 
@@ -147,12 +151,15 @@ export default function PayPage() {
         <div className="page-wrapper mx-auto space-y-3">
           <div className="flex items-center justify-center gap-2 text-sm text-ink-500">
             <Shield size={14} />
-            <span>{fmt(21000)} held safely until delivery</span>
+            <span>{fmt(TOTAL)} held safely until delivery</span>
           </div>
-          <Link href="/order/tracking" className="btn-primary">
+          <button
+            onClick={() => router.push("/order/confirm")}
+            className="btn-primary w-full"
+          >
             <Lock size={18} />
-            Pay {fmt(21000)} now
-          </Link>
+            Pay {fmt(TOTAL)} now
+          </button>
         </div>
       </div>
     </div>
