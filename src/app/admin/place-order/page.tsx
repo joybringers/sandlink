@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Phone, ArrowRight, Info, Calendar } from "lucide-react";
-import { TopBar } from "@/components/ui/TopBar";
 
 export const metadata: Metadata = { title: "Place order for caller" };
 
@@ -23,10 +21,8 @@ function fmt(n: number) {
 
 export default function PlaceOrderPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
-      <TopBar back={{ href: "/admin", label: "Admin" }} title="Place order for caller" />
-
-      <main className="flex-1 px-4 py-6 pb-32">
+    <>
+      <main className="px-4 py-6 pb-32">
         <div className="page-wrapper mx-auto space-y-7">
 
           <div>
@@ -169,7 +165,7 @@ export default function PlaceOrderPage() {
       </main>
 
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 px-4 pb-6 pt-4"
+        className="fixed bottom-0 left-0 right-0 lg:left-[260px] z-40 px-4 pb-6 pt-4"
         style={{ background: "linear-gradient(to top, rgba(251,246,236,1) 0%, rgba(251,246,236,0) 100%)" }}
       >
         <div className="page-wrapper mx-auto">
@@ -179,6 +175,6 @@ export default function PlaceOrderPage() {
           </button>
         </div>
       </div>
-    </div>
+    </>
   );
 }

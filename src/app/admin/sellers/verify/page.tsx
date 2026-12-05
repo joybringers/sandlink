@@ -69,7 +69,7 @@ export default function SellerVerifyPage() {
 
   if (screen === "approved") {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center">
+      <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
         <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-5">
           <CheckCircle2 size={32} className="text-success" />
         </div>
@@ -90,7 +90,7 @@ export default function SellerVerifyPage() {
 
   if (screen === "rejected") {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center">
+      <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
         <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-5">
           <XCircle size={32} className="text-danger" />
         </div>
@@ -110,17 +110,8 @@ export default function SellerVerifyPage() {
 
   if (screen === "reject-confirm") {
     return (
-      <div className="min-h-screen flex flex-col bg-cream">
-        <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
-          <div className="page-wrapper flex items-center gap-3 h-16">
-            <button onClick={() => setScreen("review")} className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
-              <ArrowLeft size={20} />
-              Back
-            </button>
-            <h1 className="text-base font-bold text-ink">Reject application</h1>
-          </div>
-        </header>
-        <main className="flex-1 px-4 py-6 pb-36">
+      <>
+        <main className="px-4 py-6 pb-36">
           <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
             <div className="flex items-start gap-3 p-4 rounded-2xl bg-red-50 border border-red-100">
@@ -162,7 +153,7 @@ export default function SellerVerifyPage() {
 
           </div>
         </main>
-        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
+        <div className="fixed bottom-0 left-0 right-0 lg:left-[260px] z-40 bg-white border-t border-ink-200/60 px-4 py-4">
           <div className="page-wrapper max-w-2xl mx-auto flex gap-3">
             <button onClick={() => setScreen("review")} className="flex-1 h-13 flex items-center justify-center gap-2 bg-white border-2 border-ink-200 text-ink-600 font-bold rounded-2xl hover:bg-ink-50 transition-fast text-base">
               Cancel
@@ -177,26 +168,13 @@ export default function SellerVerifyPage() {
             </button>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
-
-      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
-        <div className="page-wrapper flex items-center gap-3 h-16">
-          <Link href="/admin/sellers" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
-            <ArrowLeft size={20} />
-            <span className="hidden sm:block">Back to queue</span>
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-base font-bold text-ink truncate">Verify: {SELLER.name}</h1>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 px-4 py-6 pb-36">
+    <>
+      <main className="px-4 py-6 pb-36">
         <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border border-amber-200">
@@ -352,7 +330,7 @@ export default function SellerVerifyPage() {
         </div>
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
+      <div className="fixed bottom-0 left-0 right-0 lg:left-[260px] z-40 bg-white border-t border-ink-200/60 px-4 py-4">
         <div className="page-wrapper max-w-2xl mx-auto">
           <div className="flex gap-3">
             <button
@@ -376,7 +354,6 @@ export default function SellerVerifyPage() {
           </p>
         </div>
       </div>
-
-    </div>
+    </>
   );
 }

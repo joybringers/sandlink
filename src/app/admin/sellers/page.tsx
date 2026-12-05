@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Package, Star, Shield, ChevronRight, Search } from "lucide-react";
+import { Package, Star, Shield, ChevronRight, Search } from "lucide-react";
 
 export const metadata: Metadata = { title: "Sellers" };
 
@@ -36,19 +36,7 @@ const PENDING = SELLERS.filter((s) => s.status === "pending");
 
 export default function AdminSellersPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
-      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
-        <div className="page-wrapper flex items-center gap-3 h-16">
-          <Link href="/admin/dashboard" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
-            <ArrowLeft size={20} />
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-base font-bold text-ink">Sellers</h1>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 px-4 py-5 pb-16">
+    <main className="px-4 py-5 pb-16">
         <div className="page-wrapper max-w-2xl mx-auto space-y-4">
 
           {PENDING.length > 0 && (
@@ -105,6 +93,5 @@ export default function AdminSellersPage() {
 
         </div>
       </main>
-    </div>
   );
 }

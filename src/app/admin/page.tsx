@@ -37,27 +37,7 @@ const BADGE_CLASS: Record<string, string> = {
 
 export default function AdminDashboardPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
-
-      {/* Top bar */}
-      <header className="sticky top-0 z-40 bg-river">
-        <div className="page-wrapper flex items-center justify-between h-16">
-          <div>
-            <p className="text-river-100 text-xs font-semibold uppercase tracking-wider">Admin</p>
-            <h1 className="text-white text-lg font-bold leading-tight">SandLink Operations</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link href="/admin/reports" className="relative">
-              <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center">
-                <FileText size={18} className="text-white" />
-              </div>
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-danger rounded-full flex items-center justify-center text-white text-[10px] font-bold">2</span>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 px-4 py-6 pb-16">
+    <main className="px-4 py-6 pb-16">
         <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
           {/* Stats grid */}
@@ -157,7 +137,5 @@ export default function AdminDashboardPage() {
 
         </div>
       </main>
-
-    </div>
   );
 }

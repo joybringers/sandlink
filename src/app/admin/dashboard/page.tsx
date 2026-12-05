@@ -40,24 +40,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function AdminDashboardPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
-
-      {/* River header */}
-      <div className="bg-river px-4 pt-14 pb-6">
-        <div className="page-wrapper max-w-2xl mx-auto">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
-              <Shield size={20} className="text-white" />
-            </div>
-            <div>
-              <p className="text-xs text-river-100">SandLink Admin</p>
-              <h1 className="text-lg font-bold text-white">Dashboard</h1>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <main className="flex-1 px-4 py-5 pb-16">
+    <main className="px-4 py-5 pb-16">
         <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
           {/* KPI strip */}
@@ -165,7 +148,5 @@ export default function AdminDashboardPage() {
 
         </div>
       </main>
-
-    </div>
   );
 }

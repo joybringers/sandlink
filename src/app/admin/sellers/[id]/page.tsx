@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  ArrowLeft, Shield, Phone, MapPin,
+  Shield, Phone, MapPin,
   Clock, Star, CheckCircle2, XCircle,
   AlertTriangle, ChevronRight, Package
 } from "lucide-react";
@@ -55,26 +55,8 @@ function Stars({ rating }: { rating: number }) {
 
 export default function AdminSellerDetailPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
-
-      {/* Top bar */}
-      <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
-        <div className="page-wrapper flex items-center gap-3 h-16">
-          <Link
-            href="/admin/sellers"
-            className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast"
-          >
-            <ArrowLeft size={20} />
-            <span className="hidden sm:block">Sellers</span>
-          </Link>
-          <div className="flex-1">
-            <h1 className="text-base font-bold text-ink truncate">{SELLER.businessName}</h1>
-          </div>
-          <span className="badge-green">Verified</span>
-        </div>
-      </header>
-
-      <main className="flex-1 px-4 py-6 pb-28">
+    <>
+      <main className="px-4 py-6 pb-28">
         <div className="page-wrapper max-w-2xl mx-auto space-y-6">
 
           {/* Profile card */}
@@ -225,7 +207,7 @@ export default function AdminSellerDetailPage() {
       </main>
 
       {/* Admin actions */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
+      <div className="fixed bottom-0 left-0 right-0 lg:left-[260px] z-40 bg-white border-t border-ink-200/60 px-4 py-4">
         <div className="page-wrapper max-w-2xl mx-auto flex gap-3">
           <button className="flex-1 h-12 flex items-center justify-center gap-2 border-2 border-danger text-danger font-semibold rounded-2xl hover:bg-red-50 transition-fast text-sm">
             <XCircle size={16} />
@@ -240,7 +222,6 @@ export default function AdminSellerDetailPage() {
           </Link>
         </div>
       </div>
-
-    </div>
+    </>
   );
 }
