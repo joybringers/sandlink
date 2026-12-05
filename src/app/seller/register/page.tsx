@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight, ArrowLeft, CheckCircle2,
-  MapPin, Clock, Info, Package, Mountain, Waves, Layers,
-  Shield, CreditCard
+  MapPin, Clock, Info, Mountain, Waves, Layers,
+  Shield, CreditCard, Mail, Loader2, Zap, AlertCircle
 } from "lucide-react";
 
 const LGAS = [
@@ -55,11 +55,15 @@ function StepBar({ current }: { current: number }) {
   );
 }
 
+type NinStatus = "idle" | "checking" | "verified" | "failed";
+type ApprovalMode = "instant" | "manual";
+
 export default function SellerRegisterPage() {
   const router = useRouter();
   const [step, setStep]           = useState(1);
   const [bizName, setBizName]     = useState("");
   const [ownerName, setOwner]     = useState("");
+  const [email, setEmail]         = useState("");
   const [phone, setPhone]         = useState("");
   const [sandTypes, setSandTypes] = useState<string[]>([]);
   const [lgas, setLgas]           = useState<string[]>([]);
@@ -68,6 +72,8 @@ export default function SellerRegisterPage() {
   const [nin, setNin]             = useState("");
   const [bankName, setBankName]   = useState("");
   const [accountNum, setAccNum]   = useState("");
+  const [ninStatus, setNinStatus] = useState<NinStatus>("idle");
+  const [approvalMode, setApprovalMode] = useState<ApprovalMode | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   function toggleSand(v: string) {
@@ -81,19 +87,72 @@ export default function SellerRegisterPage() {
   const step2Valid = lgas.length > 0;
   const step3Valid = nin.trim().length >= 10 && bankName.trim().length > 0 && accountNum.replace(/\D/g,"").length === 10;
 
-  if (submitted) {
+  function handleSubmit() {
+    if (!step3Valid || ninStatus === "checking") return;
+    setNinStatus("checking");
+    setTimeout(() => {
+      const verified = nin.length === 11;
+      setNinStatus(verified ? "verified" : "failed");
+      setApprovalMode(verified ? "instant" : "manual");
+      setTimeout(() => setSubmitted(true), verified ? 1200 : 800);
+    }, 2000);
+  }
+
+  if (ninStatus === "checking") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center space-y-5">
+        <div className="w-16 h-16 bg-river-50 rounded-full flex items-center justify-center">
+          <Loader2 size={32} className="text-river animate-spin" />
+        </div>
+        <div>
+          <h2 className="text-lg font-bold text-ink">Verifying your identity</h2>
+          <p className="text-sm text-ink-500 mt-1">Checking your NIN with NIMC&hellip;</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (submitted && approvalMode === "instant") {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
-        <div className="page-wrapper mx-auto text-center space-y-5">
-          <div className="w-20 h-20 bg-green-50 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle2 size={40} className="text-success" />
+        <div className="page-wrapper mx-auto text-center space-y-5 max-w-sm">
+          <div className="w-20 h-20 bg-river rounded-full flex items-center justify-center mx-auto">
+            <Zap size={36} className="text-white" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-ink">Application submitted</h2>
+            <span className="badge-green text-sm mb-2 inline-block">Identity verified</span>
+            <h2 className="text-xl font-bold text-ink mt-2">You are approved!</h2>
             <p className="text-sm text-ink-500 mt-2 leading-relaxed">
-              We will review your documents and verify your account within{" "}
-              <span className="font-semibold text-ink">24 hours</span>.
-              You will receive an SMS once approved.
+              Your NIN matched our records. Your seller account is live immediately &mdash; you can start adding listings now.
+            </p>
+          </div>
+          <div className="card p-4 text-left space-y-1.5">
+            <p className="text-xs text-ink-400">Business</p>
+            <p className="text-sm font-bold text-ink">{bizName}</p>
+            <p className="text-xs text-ink-400 mt-1">Reference</p>
+            <p className="text-sm font-bold text-ink">SLR-2026-{String(Math.floor(Math.random()*9000)+1000)}</p>
+          </div>
+          <Link href="/seller/sign-in" className="btn-primary inline-flex">
+            Sign in and start selling
+            <ArrowRight size={18} className="ml-1" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (submitted && approvalMode === "manual") {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4">
+        <div className="page-wrapper mx-auto text-center space-y-5 max-w-sm">
+          <div className="w-20 h-20 bg-amber-50 rounded-full flex items-center justify-center mx-auto">
+            <AlertCircle size={36} className="text-amber-500" />
+          </div>
+          <div>
+            <span className="badge-orange text-sm mb-2 inline-block">Manual review</span>
+            <h2 className="text-xl font-bold text-ink mt-2">Application submitted</h2>
+            <p className="text-sm text-ink-500 mt-2 leading-relaxed">
+              We could not verify your NIN automatically. Our team will review your documents and approve your account within 24 hours. You will receive an SMS.
             </p>
           </div>
           <div className="card p-4 text-left space-y-1.5">
@@ -114,7 +173,6 @@ export default function SellerRegisterPage() {
   return (
     <div className="min-h-screen flex flex-col bg-cream">
 
-      {/* Top bar */}
       <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
         <div className="page-wrapper flex items-center gap-3 h-16">
           {step === 1 ? (
@@ -134,7 +192,6 @@ export default function SellerRegisterPage() {
 
       <StepBar current={step} />
 
-      {/* ---- STEP 1: Business details ---- */}
       {step === 1 && (
         <main className="flex-1 px-4 py-4 pb-28">
           <div className="page-wrapper mx-auto space-y-4">
@@ -156,6 +213,25 @@ export default function SellerRegisterPage() {
                 <div>
                   <label htmlFor="ownerName" className="input-label">Owner / contact name</label>
                   <input id="ownerName" type="text" value={ownerName} onChange={(e) => setOwner(e.target.value)} placeholder="Your full name" className="input" />
+                </div>
+                <div>
+                  <label htmlFor="email" className="input-label">
+                    Email address
+                    <span className="text-ink-400 font-normal ml-1">(optional)</span>
+                  </label>
+                  <div className="relative">
+                    <Mail size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-300" />
+                    <input
+                      id="email"
+                      type="email"
+                      inputMode="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="yourname@email.com"
+                      className="input pl-10"
+                    />
+                  </div>
+                  <p className="text-xs text-ink-400 mt-1">Used for payout receipts and account notifications.</p>
                 </div>
                 <div>
                   <label htmlFor="phone" className="input-label">Phone number</label>
@@ -187,7 +263,6 @@ export default function SellerRegisterPage() {
         </main>
       )}
 
-      {/* ---- STEP 2: Coverage & hours ---- */}
       {step === 2 && (
         <main className="flex-1 px-4 py-4 pb-28">
           <div className="page-wrapper mx-auto space-y-5">
@@ -235,14 +310,20 @@ export default function SellerRegisterPage() {
         </main>
       )}
 
-      {/* ---- STEP 3: Documents ---- */}
       {step === 3 && (
         <main className="flex-1 px-4 py-4 pb-28">
           <div className="page-wrapper mx-auto space-y-5">
 
             <div>
-              <h2 className="text-base font-bold text-ink">Verification & payout</h2>
+              <h2 className="text-base font-bold text-ink">Verification &amp; payout</h2>
               <p className="text-sm text-ink-500 mt-1">We need to verify your identity and set up your payout account.</p>
+            </div>
+
+            <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-river-50 border border-river-100">
+              <Zap size={14} className="text-river flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-ink-600 leading-relaxed">
+                If your 11-digit NIN matches NIMC records, your account is approved <span className="font-semibold">instantly</span>. Otherwise your application goes to manual review (up to 24 hours).
+              </p>
             </div>
 
             <section className="space-y-3">
@@ -255,8 +336,8 @@ export default function SellerRegisterPage() {
                   NIN (National Identification Number)
                   <span className="text-danger ml-1" aria-hidden>*</span>
                 </label>
-                <input id="nin" type="text" inputMode="numeric" value={nin} onChange={(e) => setNin(e.target.value.replace(/\D/g,"").slice(0,11))} placeholder="11-digit NIN" className="input" maxLength={11} />
-                <p className="text-xs text-ink-400 mt-1">Dial *346# on your phone to retrieve your NIN.</p>
+                <input id="nin" type="text" inputMode="numeric" value={nin} onChange={(e) => setNin(e.target.value.replace(/\D/g,"").slice(0,11))} placeholder="11-digit NIN" className="input tracking-widest" maxLength={11} />
+                <p className="text-xs text-ink-400 mt-1">Dial *346# on your phone to retrieve your NIN. {nin.length}/11 digits.</p>
               </div>
             </section>
 
@@ -268,7 +349,7 @@ export default function SellerRegisterPage() {
               <div>
                 <label htmlFor="bankName" className="input-label">Bank name</label>
                 <select id="bankName" value={bankName} onChange={(e) => setBankName(e.target.value)} className="input text-ink bg-white">
-                  <option value="" disabled>Select your bank...</option>
+                  <option value="" disabled>Select your bank&hellip;</option>
                   {["Access Bank","First Bank","GTBank","Keystone Bank","Polaris Bank","Sterling Bank","UBA","Union Bank","Zenith Bank"].map((b) => (
                     <option key={b} value={b}>{b}</option>
                   ))}
@@ -279,14 +360,14 @@ export default function SellerRegisterPage() {
                   Account number
                   <span className="text-danger ml-1" aria-hidden>*</span>
                 </label>
-                <input id="accNum" type="text" inputMode="numeric" value={accountNum} onChange={(e) => setAccNum(e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="10-digit account number" className="input" maxLength={10} />
+                <input id="accNum" type="text" inputMode="numeric" value={accountNum} onChange={(e) => setAccNum(e.target.value.replace(/\D/g,"").slice(0,10))} placeholder="10-digit account number" className="input tracking-widest" maxLength={10} />
               </div>
             </section>
 
-            <div className="flex items-start gap-3 p-4 rounded-2xl bg-river-50 border border-river-100">
-              <Info size={13} className="text-river flex-shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-4 rounded-2xl bg-ink-50 border border-ink-100">
+              <Info size={13} className="text-ink-400 flex-shrink-0 mt-0.5" />
               <p className="text-xs text-ink-600 leading-relaxed">
-                Your payout will be sent to this account after each confirmed delivery. Payouts are processed within 24 hours.
+                Your payout will be sent to this account after each confirmed delivery. SandLink deducts a 6% platform fee.
               </p>
             </div>
 
@@ -294,36 +375,23 @@ export default function SellerRegisterPage() {
         </main>
       )}
 
-      {/* Sticky footer */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
         <div className="page-wrapper mx-auto">
           {step === 1 && (
-            <button
-              className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
-              disabled={!step1Valid}
-              onClick={() => setStep(2)}
-            >
+            <button className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed" disabled={!step1Valid} onClick={() => setStep(2)}>
               Continue to coverage
               <ArrowRight size={18} className="ml-auto" />
             </button>
           )}
           {step === 2 && (
-            <button
-              className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
-              disabled={!step2Valid}
-              onClick={() => setStep(3)}
-            >
+            <button className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed" disabled={!step2Valid} onClick={() => setStep(3)}>
               Continue to documents
               <ArrowRight size={18} className="ml-auto" />
             </button>
           )}
           {step === 3 && (
-            <button
-              className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
-              disabled={!step3Valid}
-              onClick={() => setSubmitted(true)}
-            >
-              Submit application
+            <button className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed" disabled={!step3Valid} onClick={handleSubmit}>
+              Verify &amp; submit
               <ArrowRight size={18} className="ml-auto" />
             </button>
           )}

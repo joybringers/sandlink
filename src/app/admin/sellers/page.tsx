@@ -32,6 +32,8 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
+const PENDING = SELLERS.filter((s) => s.status === "pending");
+
 export default function AdminSellersPage() {
   return (
     <div className="min-h-screen flex flex-col bg-cream">
@@ -48,6 +50,19 @@ export default function AdminSellersPage() {
 
       <main className="flex-1 px-4 py-5 pb-16">
         <div className="page-wrapper max-w-2xl mx-auto space-y-4">
+
+          {PENDING.length > 0 && (
+            <Link href="/admin/sellers/verify" className="flex items-center gap-4 p-4 bg-amber-50 border-2 border-amber-300 rounded-2xl hover:bg-amber-100 transition-fast">
+              <div className="w-10 h-10 bg-amber-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                <Shield size={18} className="text-amber-600" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-bold text-amber-800">{PENDING.length} application{PENDING.length > 1 ? "s" : ""} waiting for review</p>
+                <p className="text-xs text-amber-700 mt-0.5">Review and approve or reject pending sellers</p>
+              </div>
+              <Search size={16} className="text-amber-600 flex-shrink-0" />
+            </Link>
+          )}
 
           {/* Search */}
           <div className="relative">
@@ -67,7 +82,7 @@ export default function AdminSellersPage() {
           {/* List */}
           <div className="space-y-2">
             {SELLERS.map((s) => (
-              <Link key={s.id} href={`/admin/sellers/${s.id}`} className="card-hover flex items-center gap-4 p-4">
+              <Link key={s.id} href={s.status === "pending" ? "/admin/sellers/verify" : `/admin/sellers/${s.id}`} className="card-hover flex items-center gap-4 p-4">
                 <div className="w-10 h-10 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
                   <Package size={16} className="text-river" />
                 </div>
