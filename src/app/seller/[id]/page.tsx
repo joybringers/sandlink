@@ -55,8 +55,9 @@ export function generateStaticParams() {
   return SELLERS.map((s) => ({ id: s.id }));
 }
 
-export default function SellerProfilePage({ params }: { params: { id: string } }) {
-  const seller = SELLERS.find((s) => s.id === params.id);
+export default async function SellerProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const seller = SELLERS.find((s) => s.id === id);
 
   if (!seller) {
     return (

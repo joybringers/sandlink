@@ -8,6 +8,7 @@ import {
   MapPin, Truck, Shield, Phone, User,
 } from "lucide-react";
 import BuyerNav from "@/components/BuyerNav";
+import { Logo } from "@/components/ui/Logo";
 
 type SandFilter = "all" | "sharp" | "plaster" | "filling";
 
@@ -86,11 +87,8 @@ export default function BuyerHomePage() {
       {/* Sticky top header */}
       <header className="sticky top-0 z-40 bg-river shadow-sm">
         <div className="max-w-screen-xl mx-auto px-4 h-14 flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-7 h-7 bg-white/15 rounded-lg flex items-center justify-center">
-              <Package size={14} className="text-white" />
-            </div>
-            <span className="text-white font-black tracking-tight text-base hidden sm:block">SandLink</span>
+          <Link href="/" className="flex-shrink-0">
+            <Logo variant="light" size="sm" />
           </Link>
 
           <div className="flex-1 relative">

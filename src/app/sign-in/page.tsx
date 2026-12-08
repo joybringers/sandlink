@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Package, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Logo } from "@/components/ui/Logo";
 
 export default function BuyerSignInPage() {
   const [phone, setPhone] = useState("");
@@ -27,8 +28,8 @@ export default function BuyerSignInPage() {
       {/* River header */}
       <div className="bg-river pt-14 pb-10">
         <div className="page-wrapper mx-auto text-center">
-          <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Package size={28} className="text-white" />
+          <div className="flex justify-center mb-4">
+            <Logo variant="light" size="md" />
           </div>
           <h1 className="text-2xl font-bold text-white">Sign in to SandLink</h1>
           <p className="text-river-100 mt-1 text-sm">Order and track your sand deliveries</p>
