@@ -95,9 +95,9 @@ export default function BuyerAccountPage() {
             </div>
             <div className="divide-y divide-ink-100">
               {[
-                { href: "/support",  Icon: HelpCircle, label: "Help &amp; support",  sub: "Contact us or raise an issue" },
-                { href: "/terms",    Icon: FileText,   label: "Terms of service",   sub: "Our terms &amp; conditions" },
-                { href: "/privacy",  Icon: Shield,     label: "Privacy policy",     sub: "How we use your data" },
+                { href: "/support",  Icon: HelpCircle, label: "Help & support",    sub: "Contact us or raise an issue" },
+                { href: "/terms",    Icon: FileText,   label: "Terms of service",  sub: "Our terms & conditions" },
+                { href: "/privacy",  Icon: Shield,     label: "Privacy policy",    sub: "How we use your data" },
               ].map((l) => (
                 <Link
                   key={l.href}
@@ -108,8 +108,8 @@ export default function BuyerAccountPage() {
                     <l.Icon size={16} className="text-ink-400" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-ink" dangerouslySetInnerHTML={{ __html: l.label }} />
-                    <p className="text-xs text-ink-400 mt-0.5" dangerouslySetInnerHTML={{ __html: l.sub }} />
+                    <p className="text-sm font-semibold text-ink">{l.label}</p>
+                    <p className="text-xs text-ink-400 mt-0.5">{l.sub}</p>
                   </div>
                   <ChevronRight size={15} className="text-ink-300 flex-shrink-0" />
                 </Link>

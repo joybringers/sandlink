@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Package, Truck, AlertTriangle,
-  CheckCircle2, Bell, Info, Star
+  CheckCircle2, Bell, Info, Shield
 } from "lucide-react";
 import BuyerNav from "@/components/BuyerNav";
 
 export const metadata: Metadata = { title: "Notifications" };
 
-type NotifType = "order" | "delivery" | "dispute" | "review" | "system";
+type NotifType = "order" | "delivery" | "dispute" | "payment" | "system";
 
 const ICON_MAP: Record<NotifType, { Icon: typeof Bell; bg: string; color: string }> = {
-  order:    { Icon: Package,       bg: "bg-river-50",  color: "text-river" },
-  delivery: { Icon: Truck,         bg: "bg-green-50",  color: "text-success" },
-  dispute:  { Icon: AlertTriangle, bg: "bg-amber-50",  color: "text-amber-500" },
-  review:   { Icon: Star,          bg: "bg-ochre/10",  color: "text-ochre" },
-  system:   { Icon: Info,          bg: "bg-ink-50",    color: "text-ink-400" },
+  order:    { Icon: Package,       bg: "bg-river-50",  color: "text-river"      },
+  delivery: { Icon: Truck,         bg: "bg-green-50",  color: "text-success"    },
+  dispute:  { Icon: AlertTriangle, bg: "bg-amber-50",  color: "text-amber-500"  },
+  payment:  { Icon: Shield,        bg: "bg-river-50",  color: "text-river"      },
+  system:   { Icon: Info,          bg: "bg-ink-50",    color: "text-ink-400"    },
 };
 
 const NOTIFICATIONS: {
@@ -29,52 +29,52 @@ const NOTIFICATIONS: {
 }[] = [
   {
     id: "n1", type: "order",
-    title: "New order placed",
-    body: "Order SL-2026-00831 for 2 loads of Sharp Sand.",
+    title: "Order accepted",
+    body: "Obinna Sand Supplies accepted your order SL-2026-00848. A driver is being assigned.",
     time: "2 min ago", read: false,
-    href: "/seller/orders/SL-2026-00831",
+    href: "/order/tracking",
   },
   {
     id: "n2", type: "delivery",
-    title: "Delivery confirmed",
-    body: "Order SL-2026-00819 was confirmed by the buyer. Payment released.",
-    time: "1 hr ago", read: false,
-    href: "/seller/orders/SL-2026-00819",
+    title: "Driver on the way",
+    body: "Your driver Emeka has picked up your sand and is heading to Kpirikpiri, Abakaliki.",
+    time: "10 min ago", read: false,
+    href: "/order/tracking",
   },
   {
-    id: "n3", type: "dispute",
-    title: "Dispute raised",
-    body: "Buyer has raised a dispute on order SL-2026-00812. Payment is held.",
-    time: "3 hrs ago", read: false,
-    href: "/dispute/D-049",
+    id: "n3", type: "payment",
+    title: "Payment released",
+    body: "You confirmed delivery of order SL-2026-00831. ₦42,000 released to the seller.",
+    time: "2 days ago", read: false,
+    href: "/orders",
   },
   {
-    id: "n4", type: "review",
-    title: "New review received",
-    body: "A buyer left a 5-star review for order SL-2026-00805.",
-    time: "Yesterday", read: true,
-    href: "/seller/account",
-  },
-  {
-    id: "n5", type: "order",
-    title: "Order accepted",
-    body: "You accepted order SL-2026-00798. Driver assignment in progress.",
-    time: "Yesterday", read: true,
-    href: "/seller/orders/SL-2026-00798",
-  },
-  {
-    id: "n6", type: "system",
-    title: "Profile verified",
-    body: "Your documents have been reviewed and your account is now verified.",
-    time: "2 days ago", read: true,
-    href: "/seller/account",
-  },
-  {
-    id: "n7", type: "delivery",
-    title: "Driver assigned",
-    body: "A driver has been matched for order SL-2026-00791.",
+    id: "n4", type: "dispute",
+    title: "Dispute update",
+    body: "Your dispute on order SL-2026-00812 is under review. We will get back to you within 24 hours.",
     time: "3 days ago", read: true,
-    href: "/seller/orders/SL-2026-00791",
+    href: "/orders",
+  },
+  {
+    id: "n5", type: "delivery",
+    title: "Delivery confirmed",
+    body: "Order SL-2026-00794 delivered and confirmed. Thank you for using SandLink.",
+    time: "1 week ago", read: true,
+    href: "/orders",
+  },
+  {
+    id: "n6", type: "order",
+    title: "Order placed",
+    body: "Your order SL-2026-00763 from Nwosu Building Materials has been sent to the seller.",
+    time: "2 weeks ago", read: true,
+    href: "/orders",
+  },
+  {
+    id: "n7", type: "system",
+    title: "Welcome to SandLink",
+    body: "Your account is active. You can now order sand from verified sellers across Ebonyi State.",
+    time: "Oct 2026", read: true,
+    href: "/",
   },
 ];
 
