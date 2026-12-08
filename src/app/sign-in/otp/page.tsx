@@ -2,27 +2,76 @@
 
 import Link from "next/link";
 import { ArrowLeft, MessageSquare, ArrowRight, RotateCcw } from "lucide-react";
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 
-export default function OtpPage() {
-  const [otp, setOtp] = useState(["", "", "", ""]);
+function OtpForm() {
+  const [digits, setDigits] = useState(["", "", "", ""]);
+  const [error, setError] = useState("");
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const phone = searchParams.get("phone") ?? "";
 
-  function handleInput(i: number, val: string) {
-    const digit = val.replace(/\D/, "").slice(-1);
-    const next = [...otp];
+  const displayPhone = phone
+    ? `+234 ${phone.slice(0, 3)} XXX XXXX`
+    : "+234 XXX XXX XXXX";
+
+  const filled = digits.every((d) => d !== "");
+
+  useEffect(() => {
+    inputs.current[0]?.focus();
+  }, []);
+
+  function update(i: number, digit: string) {
+    setError("");
+    const next = [...digits];
     next[i] = digit;
-    setOtp(next);
+    setDigits(next);
     if (digit && i < 3) inputs.current[i + 1]?.focus();
   }
 
-  function handleKeyDown(i: number, e: React.KeyboardEvent) {
-    if (e.key === "Backspace" && !otp[i] && i > 0) {
+  function handleChange(i: number, e: React.ChangeEvent<HTMLInputElement>) {
+    const raw = e.target.value.replace(/\D/g, "");
+    // Take the last character so overtyping works even when input already has a digit
+    const digit = raw.slice(-1);
+    update(i, digit);
+  }
+
+  function handleKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      if (digits[i]) {
+        update(i, "");
+      } else if (i > 0) {
+        const next = [...digits];
+        next[i - 1] = "";
+        setDigits(next);
+        inputs.current[i - 1]?.focus();
+      }
+    } else if (e.key === "ArrowLeft" && i > 0) {
       inputs.current[i - 1]?.focus();
+    } else if (e.key === "ArrowRight" && i < 3) {
+      inputs.current[i + 1]?.focus();
     }
+  }
+
+  function handlePaste(e: React.ClipboardEvent) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+    if (!pasted) return;
+    const next = ["", "", "", ""];
+    for (let j = 0; j < pasted.length; j++) next[j] = pasted[j];
+    setDigits(next);
+    const focusIdx = Math.min(pasted.length, 3);
+    inputs.current[focusIdx]?.focus();
+  }
+
+  function handleVerify() {
+    if (!filled) return;
+    // No backend in MVP — any 4 digits proceed
+    router.push("/");
   }
 
   return (
@@ -48,7 +97,6 @@ export default function OtpPage() {
             <Logo variant="mark" size="md" />
           </div>
 
-          {/* Icon */}
           <div className="w-16 h-16 bg-river-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <MessageSquare size={30} className="text-river" />
           </div>
@@ -56,38 +104,49 @@ export default function OtpPage() {
           <h1 className="text-2xl font-bold text-ink text-center">Enter your code</h1>
           <p className="text-ink-500 text-center mt-2 leading-relaxed">
             We sent a 4-digit code to{" "}
-            <span className="font-semibold text-ink">+234 807 XXX XXXX</span>.
+            <span className="font-semibold text-ink">{displayPhone}</span>.
             It expires in 10 minutes.
           </p>
 
           {/* OTP inputs */}
-          <div className="flex justify-center gap-4 mt-10">
-            {otp.map((digit, i) => (
+          <div className="flex justify-center gap-4 mt-10" onPaste={handlePaste}>
+            {digits.map((digit, i) => (
               <input
                 key={i}
                 ref={(el) => { inputs.current[i] = el; }}
                 type="tel"
                 inputMode="numeric"
-                maxLength={1}
+                pattern="[0-9]*"
+                maxLength={2}
                 value={digit}
-                onChange={(e) => handleInput(i, e.target.value)}
+                onChange={(e) => handleChange(i, e)}
                 onKeyDown={(e) => handleKeyDown(i, e)}
-                className={`w-16 h-16 text-center text-2xl font-bold rounded-2xl border-2 outline-none transition-fast ${
+                onFocus={(e) => e.target.select()}
+                className={[
+                  "w-16 h-16 text-center text-2xl font-bold rounded-2xl border-2 outline-none transition-fast select-none",
                   digit
                     ? "border-river bg-white text-ink"
-                    : "border-ink-200 bg-white text-ink placeholder-ink-200"
-                } focus:border-river focus:ring-2 focus:ring-river/20`}
-                placeholder="—"
-                aria-label={`Digit ${i + 1}`}
+                    : "border-ink-200 bg-white text-ink-300",
+                  "focus:border-river focus:ring-2 focus:ring-river/20",
+                ].join(" ")}
+                aria-label={`Digit ${i + 1} of 4`}
               />
             ))}
           </div>
 
+          {error && (
+            <p className="text-sm text-center text-error mt-4">{error}</p>
+          )}
+
+          <p className="text-xs text-center text-ink-400 mt-3">
+            {filled ? "Ready to verify" : `Enter all 4 digits to continue`}
+          </p>
+
           {/* Submit */}
           <button
-            onClick={() => { if (otp.every((d) => d)) router.push("/"); }}
-            className="btn-primary w-full mt-8"
-            disabled={otp.some((d) => !d)}
+            onClick={handleVerify}
+            disabled={!filled}
+            className="btn-primary w-full mt-6"
           >
             Verify
             <ArrowRight size={20} />
@@ -102,7 +161,6 @@ export default function OtpPage() {
             </button>
           </div>
 
-          {/* Help */}
           <div className="mt-auto pt-10 text-center">
             <p className="text-sm text-ink-400">
               Wrong number?{" "}
@@ -116,5 +174,13 @@ export default function OtpPage() {
       </main>
 
     </div>
+  );
+}
+
+export default function OtpPage() {
+  return (
+    <Suspense>
+      <OtpForm />
+    </Suspense>
   );
 }
