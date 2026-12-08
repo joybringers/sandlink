@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, Package, Truck, Shield, ChevronRight } from "lucide-react";
+import BuyerNav from "@/components/BuyerNav";
 
 export const metadata: Metadata = { title: "Order confirmed" };
 
@@ -77,6 +78,8 @@ export default function OrderConfirmPage() {
 
         </div>
       </main>
+
+      <BuyerNav active="orders" />
     </div>
   );
 }
