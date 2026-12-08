@@ -60,8 +60,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
         ].join(" ")}
       >
         {/* Brand */}
-        <div className="px-6 pt-7 pb-5 flex flex-col gap-0.5" style={{ borderBottom: "0.5px solid rgba(255,255,255,0.08)" }}>
-          <span className="text-white font-black text-xl tracking-tight">SANDLINK</span>
+        <div className="px-6 pt-7 pb-5 flex flex-col gap-1.5" style={{ borderBottom: "0.5px solid rgba(255,255,255,0.08)" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-dark.svg" alt="SandLink" width={136} height={28} className="block" />
           <span className="text-[#C8954C] text-[0.68rem] font-bold tracking-[0.12em] uppercase">Admin Panel</span>
         </div>
 
