@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Package, ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -24,8 +25,8 @@ export default function SellerSignInPage() {
       {/* River header */}
       <div className="bg-river pt-14 pb-8">
         <div className="page-wrapper mx-auto text-center">
-          <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Package size={28} className="text-white" />
+          <div className="flex justify-center mb-4">
+            <Logo variant="light" size="md" />
           </div>
           <h1 className="text-2xl font-bold text-white">Seller sign in</h1>
           <p className="text-river-100 mt-1 text-sm">SandLink Seller Portal</p>
