@@ -9,14 +9,29 @@ import { useRouter } from "next/navigation";
 export default function DriverSignInPage() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 10) { setError("Enter your 10-digit number after +234"); return; }
     setError("");
-    router.push(`/driver/sign-in/otp?phone=${encodeURIComponent(digits)}`);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: digits }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Failed to send code"); return; }
+      router.push(`/driver/sign-in/otp?phone=${encodeURIComponent(digits)}`);
+    } catch {
+      setError("Network error. Check your connection.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -57,9 +72,9 @@ export default function DriverSignInPage() {
             {error && <p className="text-xs text-error mt-2">{error}</p>}
           </div>
 
-          <button type="submit" className="btn-primary w-full">
-            Get verification code
-            <ArrowRight size={18} className="ml-auto" />
+          <button type="submit" disabled={loading} className="btn-primary w-full">
+            {loading ? "Sending code…" : "Get verification code"}
+            {!loading && <ArrowRight size={18} className="ml-auto" />}
           </button>
 
           <div className="flex items-start gap-3 p-4 rounded-2xl bg-ink-50 border border-ink-100">

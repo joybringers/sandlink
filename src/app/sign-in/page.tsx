@@ -9,9 +9,10 @@ import { Logo } from "@/components/ui/Logo";
 export default function BuyerSignInPage() {
   const [phone, setPhone] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 10) {
@@ -19,7 +20,21 @@ export default function BuyerSignInPage() {
       return;
     }
     setError("");
-    router.push(`/sign-in/otp?phone=${encodeURIComponent(digits)}`);
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/otp/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: digits }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Failed to send code"); return; }
+      router.push(`/sign-in/otp?phone=${encodeURIComponent(digits)}`);
+    } catch {
+      setError("Network error. Check your connection.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -66,9 +81,9 @@ export default function BuyerSignInPage() {
               )}
             </div>
 
-            <button type="submit" className="btn-primary w-full">
-              Get verification code
-              <ArrowRight size={18} className="ml-auto" />
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              {loading ? "Sending code…" : "Get verification code"}
+              {!loading && <ArrowRight size={18} className="ml-auto" />}
             </button>
           </form>
 

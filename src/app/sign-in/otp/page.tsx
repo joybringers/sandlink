@@ -9,6 +9,7 @@ import { Logo } from "@/components/ui/Logo";
 function OtpForm() {
   const [digits, setDigits] = useState(["", "", "", ""]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -68,10 +69,24 @@ function OtpForm() {
     inputs.current[focusIdx]?.focus();
   }
 
-  function handleVerify() {
-    if (!filled) return;
-    // No backend in MVP — any 4 digits proceed
-    router.push("/");
+  async function handleVerify() {
+    if (!filled || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code: digits.join(""), role: "BUYER" }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Verification failed"); return; }
+      router.push("/");
+    } catch {
+      setError("Network error. Check your connection.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -145,11 +160,11 @@ function OtpForm() {
           {/* Submit */}
           <button
             onClick={handleVerify}
-            disabled={!filled}
+            disabled={!filled || loading}
             className="btn-primary w-full mt-6"
           >
-            Verify
-            <ArrowRight size={20} />
+            {loading ? "Verifying…" : "Verify"}
+            {!loading && <ArrowRight size={20} />}
           </button>
 
           {/* Resend */}

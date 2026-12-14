@@ -1,0 +1,25 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { generateOtp, sendOtpSms } from "@/lib/otp";
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const phone: string = (body.phone ?? "").replace(/\D/g, "");
+
+    if (phone.length < 10 || phone.length > 11) {
+      return NextResponse.json({ error: "Enter a valid Nigerian phone number" }, { status: 400 });
+    }
+
+    const code = generateOtp();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 min
+
+    await db.otpCode.create({ data: { phone, code, expiresAt } });
+    await sendOtpSms(phone, code);
+
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    console.error("[otp/send]", err);
+    return NextResponse.json({ error: "Failed to send code. Try again." }, { status: 500 });
+  }
+}

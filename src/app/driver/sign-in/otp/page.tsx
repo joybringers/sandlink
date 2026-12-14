@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 function OtpForm() {
   const [digits, setDigits] = useState(["", "", "", ""]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -64,9 +65,24 @@ function OtpForm() {
     inputs.current[Math.min(pasted.length, 3)]?.focus();
   }
 
-  function handleVerify() {
-    if (!filled) return;
-    router.push("/driver/dashboard");
+  async function handleVerify() {
+    if (!filled || loading) return;
+    setLoading(true);
+    setError("");
+    try {
+      const res = await fetch("/api/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone, code: digits.join(""), role: "DRIVER" }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Verification failed"); return; }
+      router.push("/driver/dashboard");
+    } catch {
+      setError("Network error. Check your connection.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -133,11 +149,11 @@ function OtpForm() {
 
           <button
             onClick={handleVerify}
-            disabled={!filled}
+            disabled={!filled || loading}
             className="btn-primary w-full mt-6"
           >
-            Sign in to Driver Portal
-            <ArrowRight size={20} className="ml-auto" />
+            {loading ? "Verifying…" : "Sign in to Driver Portal"}
+            {!loading && <ArrowRight size={20} className="ml-auto" />}
           </button>
 
           <div className="mt-6 text-center">
