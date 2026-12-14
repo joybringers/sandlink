@@ -132,7 +132,7 @@ export default function DriverAccountPage() {
           <div className="card overflow-hidden">
             <div className="divide-y divide-ink-100">
               {[
-                { href: "/support", Icon: HelpCircle, label: "Help &amp; support" },
+                { href: "/support", Icon: HelpCircle, label: "Help & support" },
                 { href: "/terms",   Icon: FileText,   label: "Terms of service" },
                 { href: "/privacy", Icon: Shield,     label: "Privacy policy" },
               ].map((l) => (
@@ -144,7 +144,7 @@ export default function DriverAccountPage() {
                   <div className="w-9 h-9 bg-ink-50 rounded-xl flex items-center justify-center flex-shrink-0">
                     <l.Icon size={16} className="text-ink-400" />
                   </div>
-                  <p className="text-sm font-semibold text-ink flex-1" dangerouslySetInnerHTML={{ __html: l.label }} />
+                  <p className="text-sm font-semibold text-ink flex-1">{l.label}</p>
                   <ChevronRight size={15} className="text-ink-300 flex-shrink-0" />
                 </Link>
               ))}

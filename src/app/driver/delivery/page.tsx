@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useRef, useState } from "react";
 import { MapPin, Phone, Clock, Package, ChevronRight, Truck } from "lucide-react";
 import { TopBar } from "@/components/ui/TopBar";
 import { OrderSteps } from "@/components/ui/OrderSteps";
-
-export const metadata: Metadata = { title: "Active delivery" };
 
 const DELIVERY = {
   orderId: "SL-2026-00812",
@@ -18,6 +18,35 @@ const DELIVERY = {
 };
 
 export default function DriverDeliveryPage() {
+  const [code, setCode] = useState(["", "", "", ""]);
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const codeComplete = code.every((d) => d !== "");
+
+  function update(i: number, digit: string) {
+    const next = [...code]; next[i] = digit; setCode(next);
+    if (digit && i < 3) inputs.current[i + 1]?.focus();
+  }
+  function handleChange(i: number, e: React.ChangeEvent<HTMLInputElement>) {
+    update(i, e.target.value.replace(/\D/g, "").slice(-1));
+  }
+  function handleKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      if (code[i]) { update(i, ""); }
+      else if (i > 0) { const next = [...code]; next[i-1]=""; setCode(next); inputs.current[i-1]?.focus(); }
+    } else if (e.key === "ArrowLeft" && i > 0) { inputs.current[i-1]?.focus(); }
+    else if (e.key === "ArrowRight" && i < 3) { inputs.current[i+1]?.focus(); }
+  }
+  function handlePaste(e: React.ClipboardEvent) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g,"").slice(0,4);
+    if (!pasted) return;
+    const next = ["","","",""];
+    for (let j=0; j<pasted.length; j++) next[j]=pasted[j];
+    setCode(next);
+    inputs.current[Math.min(pasted.length, 3)]?.focus();
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <TopBar title="Active delivery" />
@@ -73,19 +102,32 @@ export default function DriverDeliveryPage() {
             <p className="text-sm text-ink-500 mb-5">
               Ask the buyer for their 4-digit code on arrival. Enter it here to confirm delivery.
             </p>
-            <div className="flex justify-center gap-3 mb-5">
-              {[0, 1, 2, 3].map((i) => (
+            <div className="flex justify-center gap-3 mb-5" onPaste={handlePaste}>
+              {code.map((d, i) => (
                 <input
                   key={i}
-                  type="number"
+                  ref={(el) => { inputs.current[i] = el; }}
+                  type="tel"
                   inputMode="numeric"
-                  maxLength={1}
-                  className="w-16 h-16 text-center text-2xl font-bold bg-ink-50 border-2 border-ink-200 rounded-2xl text-ink focus:border-river focus:bg-white transition-fast"
-                  aria-label={`Code digit ${i + 1}`}
+                  pattern="[0-9]*"
+                  maxLength={2}
+                  value={d}
+                  onChange={(e) => handleChange(i, e)}
+                  onKeyDown={(e) => handleKeyDown(i, e)}
+                  onFocus={(e) => e.target.select()}
+                  className={[
+                    "w-16 h-16 text-center text-2xl font-bold rounded-2xl border-2 outline-none transition-fast bg-white",
+                    d ? "border-river text-ink" : "border-ink-200 text-ink-300",
+                    "focus:border-river focus:ring-2 focus:ring-river/20",
+                  ].join(" ")}
+                  aria-label={`Code digit ${i + 1} of 4`}
                 />
               ))}
             </div>
-            <button className="btn-primary w-full">
+            <button
+              className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
+              disabled={!codeComplete}
+            >
               Confirm delivery
             </button>
           </div>

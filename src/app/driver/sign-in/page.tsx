@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Truck, ArrowRight, Info } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -15,7 +16,7 @@ export default function DriverSignInPage() {
     const digits = phone.replace(/\D/g, "");
     if (digits.length < 10) { setError("Enter your 10-digit number after +234"); return; }
     setError("");
-    router.push("/driver/dashboard");
+    router.push(`/driver/sign-in/otp?phone=${encodeURIComponent(digits)}`);
   }
 
   return (
@@ -24,8 +25,8 @@ export default function DriverSignInPage() {
       {/* River header */}
       <div className="bg-river pt-14 pb-10">
         <div className="page-wrapper mx-auto text-center">
-          <div className="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Truck size={28} className="text-white" />
+          <div className="flex justify-center mb-4">
+            <Logo variant="light" size="md" />
           </div>
           <h1 className="text-2xl font-bold text-white">Driver sign in</h1>
           <p className="text-river-100 mt-2 text-sm">

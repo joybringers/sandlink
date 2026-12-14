@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Truck, MapPin, Package, CheckCircle2, ArrowRight, Phone } from "lucide-react";
 
@@ -24,13 +24,31 @@ export default function DriverDeliveryPage() {
   const [confirmed, setConfirmed] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
-  function handleInput(i: number, val: string) {
-    const digit = val.replace(/\D/, "").slice(-1);
+  useEffect(() => { inputs.current[0]?.focus(); }, [status]);
+
+  function update(i: number, digit: string) {
     const next = [...code]; next[i] = digit; setCode(next);
     if (digit && i < 3) inputs.current[i + 1]?.focus();
   }
-  function handleKeyDown(i: number, e: React.KeyboardEvent) {
-    if (e.key === "Backspace" && !code[i] && i > 0) inputs.current[i - 1]?.focus();
+  function handleChange(i: number, e: React.ChangeEvent<HTMLInputElement>) {
+    update(i, e.target.value.replace(/\D/g, "").slice(-1));
+  }
+  function handleKeyDown(i: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace") {
+      e.preventDefault();
+      if (code[i]) { update(i, ""); }
+      else if (i > 0) { const next = [...code]; next[i-1]=""; setCode(next); inputs.current[i-1]?.focus(); }
+    } else if (e.key === "ArrowLeft" && i > 0) { inputs.current[i-1]?.focus(); }
+    else if (e.key === "ArrowRight" && i < 3) { inputs.current[i+1]?.focus(); }
+  }
+  function handlePaste(e: React.ClipboardEvent) {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g,"").slice(0,4);
+    if (!pasted) return;
+    const next = ["","","",""];
+    for (let j=0; j<pasted.length; j++) next[j]=pasted[j];
+    setCode(next);
+    inputs.current[Math.min(pasted.length, 3)]?.focus();
   }
 
   const codeComplete = code.every((d) => d !== "");
@@ -126,21 +144,25 @@ export default function DriverDeliveryPage() {
                   Ask the buyer for the 4-digit code from their SMS and enter it here.
                 </p>
               </div>
-              <div className="flex justify-center gap-3">
+              <div className="flex justify-center gap-3" onPaste={handlePaste}>
                 {code.map((d, i) => (
                   <input
                     key={i}
                     ref={(el) => { inputs.current[i] = el; }}
-                    type="text"
+                    type="tel"
                     inputMode="numeric"
-                    maxLength={1}
+                    pattern="[0-9]*"
+                    maxLength={2}
                     value={d}
-                    placeholder="—"
-                    onChange={(e) => handleInput(i, e.target.value)}
+                    onChange={(e) => handleChange(i, e)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
-                    className={`w-14 h-14 text-center text-xl font-black rounded-2xl border-2 outline-none transition-fast bg-white
-                      ${d ? "border-river text-river" : "border-ink-200 text-ink-300"}
-                      focus:border-river focus:ring-4 focus:ring-river-100`}
+                    onFocus={(e) => e.target.select()}
+                    className={[
+                      "w-14 h-14 text-center text-xl font-black rounded-2xl border-2 outline-none transition-fast bg-white",
+                      d ? "border-river text-river" : "border-ink-200 text-ink-300",
+                      "focus:border-river focus:ring-2 focus:ring-river/20",
+                    ].join(" ")}
+                    aria-label={`Code digit ${i + 1} of 4`}
                   />
                 ))}
               </div>
