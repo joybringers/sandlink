@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   ArrowLeft, Truck, Phone, ChevronRight,
   CheckCircle2, Clock, Wallet, Shield,
-  HelpCircle, FileText, LogOut, Bell
+  HelpCircle, FileText, LogOut, Bell, Star
 } from "lucide-react";
 
 export const metadata: Metadata = { title: "Driver account" };
@@ -61,16 +61,21 @@ export default function DriverAccountPage() {
             <p className="text-xs text-ink-400 mt-1">Member since {DRIVER.memberSince}</p>
 
             <div className="mt-4 pt-4 border-t border-ink-100 grid grid-cols-3 gap-3">
-              {[
-                { label: "Deliveries",  value: String(DRIVER.deliveriesCompleted) },
-                { label: "Total earned", value: fmt(DRIVER.totalEarned) },
-                { label: "Rating",       value: `${DRIVER.rating} ★` },
-              ].map((s) => (
-                <div key={s.label}>
-                  <p className="text-sm font-black text-ink">{s.value}</p>
-                  <p className="text-xs text-ink-400 mt-0.5">{s.label}</p>
-                </div>
-              ))}
+              <div>
+                <p className="text-sm font-black text-ink">{DRIVER.deliveriesCompleted}</p>
+                <p className="text-xs text-ink-400 mt-0.5">Deliveries</p>
+              </div>
+              <div>
+                <p className="text-sm font-black text-ink">{fmt(DRIVER.totalEarned)}</p>
+                <p className="text-xs text-ink-400 mt-0.5">Total earned</p>
+              </div>
+              <div>
+                <p className="text-sm font-black text-ink flex items-center gap-1">
+                  {DRIVER.rating}
+                  <Star size={12} className="text-ochre fill-ochre" />
+                </p>
+                <p className="text-xs text-ink-400 mt-0.5">Rating</p>
+              </div>
             </div>
           </div>
 
