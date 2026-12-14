@@ -1,0 +1,348 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum Role {
+  BUYER
+  SELLER
+  DRIVER
+  ADMIN
+}
+
+enum SandType {
+  SHARP
+  PLASTER
+  FILLING
+}
+
+enum SellerStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum DriverStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING     // created, awaiting payment
+  PAID        // Paystack confirmed, awaiting seller acceptance
+  ACCEPTED    // seller accepted
+  ASSIGNED    // driver assigned
+  IN_TRANSIT  // driver picked up from seller
+  DELIVERED   // driver OTP confirmed by buyer
+  COMPLETED   // payout released
+  CANCELLED
+  DISPUTED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum DeliveryStatus {
+  ASSIGNED
+  IN_TRANSIT
+  DELIVERED
+}
+
+enum PayoutStatus {
+  PENDING
+  PAID
+  HELD
+}
+
+enum DisputeStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  CLOSED
+}
+
+// ─── Users ────────────────────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  role      Role     @default(BUYER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  seller        Seller?
+  driver        Driver?
+  orders        Order[]        @relation("BuyerOrders")
+  notifications Notification[]
+  disputes      Dispute[]
+
+  @@map("users")
+}
+
+// ─── Seller ───────────────────────────────────────────────────────────────────
+
+model Seller {
+  id           String       @id @default(cuid())
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName String
+  ownerName    String
+  lga          String
+  address      String
+  phone        String
+  status       SellerStatus @default(PENDING)
+  verifiedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  listings    Listing[]
+  orders      Order[]      @relation("SellerOrders")
+  payouts     Payout[]
+  reviews     Review[]
+  bankAccount BankAccount?
+
+  @@map("sellers")
+}
+
+// ─── Driver ───────────────────────────────────────────────────────────────────
+
+model Driver {
+  id          String       @id @default(cuid())
+  userId      String       @unique
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName    String
+  phone       String
+  truckType   String
+  plateNumber String
+  lga         String
+  ninNumber   String?
+  status      DriverStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  deliveries  Delivery[]
+  payouts     Payout[]
+  bankAccount BankAccount?
+
+  @@map("drivers")
+}
+
+// ─── Bank accounts (for seller/driver payouts) ────────────────────────────────
+
+model BankAccount {
+  id            String   @id @default(cuid())
+  sellerId      String?  @unique
+  seller        Seller?  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  driverId      String?  @unique
+  driver        Driver?  @relation(fields: [driverId], references: [id], onDelete: Cascade)
+  bankName      String
+  accountNumber String
+  accountName   String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("bank_accounts")
+}
+
+// ─── Listings ─────────────────────────────────────────────────────────────────
+
+model Listing {
+  id           String   @id @default(cuid())
+  sellerId     String
+  seller       Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  sandType     SandType
+  pricePerLoad Decimal  @db.Decimal(12, 2)
+  minLoads     Int      @default(1)
+  maxLoads     Int?
+  description  String?
+  lga          String
+  available    Boolean  @default(true)
+  // Denormalised rating for fast sorting on the marketplace feed
+  totalRating  Int      @default(0)
+  ratingCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([lga])
+  @@index([sandType])
+  @@index([available])
+  @@map("listings")
+}
+
+// ─── Orders ───────────────────────────────────────────────────────────────────
+
+model Order {
+  id        String      @id @default(cuid())
+  // Human-readable reference shown in UI: SL-2026-00812
+  reference String      @unique
+  buyerId   String
+  buyer     User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+  sellerId  String
+  seller    Seller      @relation("SellerOrders", fields: [sellerId], references: [id])
+
+  deliveryAddress String
+  deliveryLga     String
+  deliveryNotes   String?
+
+  status      OrderStatus @default(PENDING)
+  totalAmount Decimal     @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items    OrderItem[]
+  payment  Payment?
+  delivery Delivery?
+  review   Review?
+  dispute  Dispute?
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id])
+  quantity  Int
+  unitPrice Decimal @db.Decimal(12, 2)
+  total     Decimal @db.Decimal(12, 2)
+
+  @@map("order_items")
+}
+
+// ─── Payments (Paystack) ──────────────────────────────────────────────────────
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String        @unique
+  order       Order         @relation(fields: [orderId], references: [id])
+  paystackRef String        @unique
+  // Amount in kobo as received from Paystack webhook, stored in naira here
+  amount      Decimal       @db.Decimal(12, 2)
+  status      PaymentStatus @default(PENDING)
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@map("payments")
+}
+
+// ─── Deliveries ───────────────────────────────────────────────────────────────
+
+model Delivery {
+  id          String         @id @default(cuid())
+  orderId     String         @unique
+  order       Order          @relation(fields: [orderId], references: [id])
+  driverId    String
+  driver      Driver         @relation(fields: [driverId], references: [id])
+  // 4-digit code the buyer shows the driver to confirm delivery
+  confirmCode String
+  status      DeliveryStatus @default(ASSIGNED)
+  driverFee   Decimal        @db.Decimal(12, 2)
+  pickedUpAt  DateTime?
+  deliveredAt DateTime?
+  createdAt   DateTime       @default(now())
+
+  @@index([driverId])
+  @@map("deliveries")
+}
+
+// ─── Payouts ──────────────────────────────────────────────────────────────────
+
+model Payout {
+  id       String       @id @default(cuid())
+  sellerId String?
+  seller   Seller?      @relation(fields: [sellerId], references: [id])
+  driverId String?
+  driver   Driver?      @relation(fields: [driverId], references: [id])
+  orderId  String?
+  amount   Decimal      @db.Decimal(12, 2)
+  status   PayoutStatus @default(PENDING)
+  paidAt   DateTime?
+  createdAt DateTime    @default(now())
+
+  @@index([sellerId])
+  @@index([driverId])
+  @@map("payouts")
+}
+
+// ─── Reviews ──────────────────────────────────────────────────────────────────
+
+model Review {
+  id       String  @id @default(cuid())
+  orderId  String  @unique
+  order    Order   @relation(fields: [orderId], references: [id])
+  sellerId String
+  seller   Seller  @relation(fields: [sellerId], references: [id])
+  // 1–5
+  rating   Int
+  comment  String?
+  createdAt DateTime @default(now())
+
+  @@map("reviews")
+}
+
+// ─── Disputes ─────────────────────────────────────────────────────────────────
+
+model Dispute {
+  id         String        @id @default(cuid())
+  orderId    String        @unique
+  order      Order         @relation(fields: [orderId], references: [id])
+  raisedById String
+  raisedBy   User          @relation(fields: [raisedById], references: [id])
+  reason     String
+  status     DisputeStatus @default(OPEN)
+  resolution String?
+  resolvedAt DateTime?
+  createdAt  DateTime      @default(now())
+
+  @@map("disputes")
+}
+
+// ─── Notifications ────────────────────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // e.g. ORDER_PLACED, DRIVER_ASSIGNED, DELIVERY_CONFIRMED, PAYOUT_SENT
+  type      String
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+  @@map("notifications")
+}
+
+// ─── OTP codes (SMS auth for all roles) ──────────────────────────────────────
+
+model OtpCode {
+  id        String    @id @default(cuid())
+  phone     String
+  code      String
+  expiresAt DateTime
+  used      Boolean   @default(false)
+  createdAt DateTime  @default(now())
+
+  @@index([phone])
+  @@map("otp_codes")
+}
