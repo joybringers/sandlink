@@ -16,11 +16,11 @@ CREATE TYPE "DisputeStatus"  AS ENUM ('OPEN', 'REVIEWING', 'RESOLVED', 'CLOSED')
 -- ── Users ───────────────────────────────────────────────────────────────────
 
 CREATE TABLE "users" (
-  "id"         TEXT        NOT NULL,
-  "phone"      TEXT        NOT NULL,
-  "role"       "Role"      NOT NULL DEFAULT 'BUYER',
+  "id"         TEXT         NOT NULL,
+  "phone"      TEXT         NOT NULL,
+  "role"       "Role"       NOT NULL DEFAULT 'BUYER',
   "createdAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"  TIMESTAMP(3) NOT NULL,
+  "updatedAt"  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT "users_pkey" PRIMARY KEY ("id")
 );
@@ -40,7 +40,7 @@ CREATE TABLE "sellers" (
   "status"       "SellerStatus" NOT NULL DEFAULT 'PENDING',
   "verifiedAt"   TIMESTAMP(3),
   "createdAt"    TIMESTAMP(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"    TIMESTAMP(3)   NOT NULL,
+  "updatedAt"    TIMESTAMP(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT "sellers_pkey"   PRIMARY KEY ("id"),
   CONSTRAINT "sellers_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE
@@ -61,7 +61,7 @@ CREATE TABLE "drivers" (
   "ninNumber"   TEXT,
   "status"      "DriverStatus" NOT NULL DEFAULT 'PENDING',
   "createdAt"   TIMESTAMP(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"   TIMESTAMP(3)   NOT NULL,
+  "updatedAt"   TIMESTAMP(3)   NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT "drivers_pkey"          PRIMARY KEY ("id"),
   CONSTRAINT "drivers_userId_fkey"   FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE
@@ -79,7 +79,7 @@ CREATE TABLE "bank_accounts" (
   "accountNumber" TEXT         NOT NULL,
   "accountName"   TEXT         NOT NULL,
   "createdAt"     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"     TIMESTAMP(3) NOT NULL,
+  "updatedAt"     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT "bank_accounts_pkey"           PRIMARY KEY ("id"),
   CONSTRAINT "bank_accounts_sellerId_fkey"  FOREIGN KEY ("sellerId") REFERENCES "sellers"("id") ON DELETE CASCADE,
@@ -104,7 +104,7 @@ CREATE TABLE "listings" (
   "totalRating"  INTEGER      NOT NULL DEFAULT 0,
   "ratingCount"  INTEGER      NOT NULL DEFAULT 0,
   "createdAt"    TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"    TIMESTAMP(3) NOT NULL,
+  "updatedAt"    TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT "listings_pkey"          PRIMARY KEY ("id"),
   CONSTRAINT "listings_sellerId_fkey" FOREIGN KEY ("sellerId") REFERENCES "sellers"("id") ON DELETE CASCADE
@@ -127,7 +127,7 @@ CREATE TABLE "orders" (
   "status"          "OrderStatus" NOT NULL DEFAULT 'PENDING',
   "totalAmount"     DECIMAL(12,2) NOT NULL,
   "createdAt"       TIMESTAMP(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updatedAt"       TIMESTAMP(3)  NOT NULL,
+  "updatedAt"       TIMESTAMP(3)  NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT "orders_pkey"           PRIMARY KEY ("id"),
   CONSTRAINT "orders_buyerId_fkey"   FOREIGN KEY ("buyerId")  REFERENCES "users"("id"),
