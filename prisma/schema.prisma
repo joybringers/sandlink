@@ -162,17 +162,18 @@ model Listing {
   sellerId     String
   seller       Seller   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
   sandType     SandType
-  pricePerLoad Decimal  @db.Decimal(12, 2)
+  price5t      Decimal  @db.Decimal(12, 2)
+  price10t     Decimal  @db.Decimal(12, 2)
   minLoads     Int      @default(1)
   maxLoads     Int?
   description  String?
   lga          String
+  deliveryLgas String[]
   available    Boolean  @default(true)
-  // Denormalised rating for fast sorting on the marketplace feed
   totalRating  Int      @default(0)
   ratingCount  Int      @default(0)
   createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  updatedAt    DateTime @updatedAt @default(now())
 
   orderItems OrderItem[]
 
@@ -221,6 +222,7 @@ model OrderItem {
   order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   listingId String
   listing   Listing @relation(fields: [listingId], references: [id])
+  loadType  String  @default("5T")
   quantity  Int
   unitPrice Decimal @db.Decimal(12, 2)
   total     Decimal @db.Decimal(12, 2)

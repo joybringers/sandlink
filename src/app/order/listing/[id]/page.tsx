@@ -207,7 +207,7 @@ export default function ListingPage({ params }: { params: { id: string } }) {
       >
         <div className="page-wrapper">
           <Link
-            href={`/order/checkout?listing=${l.id}`}
+            href={`/order/place?listingId=${params.id}`}
             className="btn-primary"
           >
             Order from {l.seller}

@@ -2,29 +2,53 @@
 
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Truck, MapPin, Package, CheckCircle2, ArrowRight, Phone } from "lucide-react";
+import { useParams } from "next/navigation";
+import { ArrowLeft, Truck, MapPin, Package, CheckCircle2, ArrowRight, Phone, Loader2 } from "lucide-react";
 
 function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
 
-type DeliveryStatus = "accepted" | "on_way" | "delivered" | "done";
-
-const DELIVERY = {
-  id: "SL-2026-00831",
-  status: "delivered" as DeliveryStatus,
-  sand: "Sharp Sand",
-  loads: "2 × 5T",
-  earnings: 2800,
-  pickup:  { name: "Obinna Sand Supplies", address: "Quarry Rd, Abakaliki", phone: "+234 801 XXX XXXX" },
-  dropoff: { address: "14 Station Rd, GRA", lga: "Ebonyi", landmark: "Opposite First Bank", phone: "+234 802 XXX XXXX" },
+type DeliveryData = {
+  id: string;
+  status: string;
+  driverFee: number;
+  order: {
+    reference: string;
+    deliveryAddress: string;
+    deliveryLga: string;
+    deliveryLandmark?: string;
+    buyer: { phone: string };
+    items: { listing: { sandType: string; seller: { businessName: string; phone: string; lga: string } }; loadType: string; quantity: number }[];
+  };
 };
 
+function sandLabel(d: DeliveryData): string {
+  if (!d.order.items?.length) return "—";
+  const type = d.order.items[0]?.listing?.sandType ?? "";
+  const labels: Record<string, string> = { SHARP: "Sharp Sand", PLASTER: "Plaster Sand", FILLING: "Filling Sand" };
+  const loads = d.order.items.map((i) => `${i.quantity}×${i.loadType}`).join(" + ");
+  return `${labels[type] ?? type} · ${loads}`;
+}
+
 export default function DriverDeliveryPage() {
-  const [status, setStatus]       = useState<DeliveryStatus>(DELIVERY.status);
+  const { id } = useParams<{ id: string }>();
+  const [delivery, setDelivery]   = useState<DeliveryData | null>(null);
+  const [loading, setLoading]     = useState(true);
   const [code, setCode]           = useState(["", "", "", ""]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError]         = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [earnings, setEarnings]   = useState(0);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
-  useEffect(() => { inputs.current[0]?.focus(); }, [status]);
+  useEffect(() => {
+    fetch(`/api/driver/deliveries/${id}`)
+      .then((r) => r.json())
+      .then((d) => { if (d.delivery) setDelivery(d.delivery); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  useEffect(() => { if (!loading && delivery?.status === "ASSIGNED") inputs.current[0]?.focus(); }, [loading, delivery]);
 
   function update(i: number, digit: string) {
     const next = [...code]; next[i] = digit; setCode(next);
@@ -51,6 +75,26 @@ export default function DriverDeliveryPage() {
     inputs.current[Math.min(pasted.length, 3)]?.focus();
   }
 
+  async function handleConfirm() {
+    if (!code.every((d) => d !== "")) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/driver/deliveries/${id}/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.join("") }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Invalid code"); setSubmitting(false); return; }
+      setEarnings(data.earnings ?? 0);
+      setConfirmed(true);
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setSubmitting(false);
+    }
+  }
+
   const codeComplete = code.every((d) => d !== "");
 
   if (confirmed) {
@@ -63,7 +107,7 @@ export default function DriverDeliveryPage() {
           <div>
             <h2 className="text-xl font-bold text-ink">Delivery confirmed</h2>
             <p className="text-sm text-ink-500 mt-2 leading-relaxed">
-              Payment of <span className="font-bold text-success">{fmt(DELIVERY.earnings)}</span> has been released to your account.
+              Payment of <span className="font-bold text-success">{fmt(earnings)}</span> has been released to your account.
             </p>
           </div>
           <Link href="/driver/dashboard" className="btn-primary inline-flex">Back to dashboard</Link>
@@ -71,6 +115,30 @@ export default function DriverDeliveryPage() {
       </div>
     );
   }
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream">
+        <Loader2 size={28} className="animate-spin text-river" />
+      </div>
+    );
+  }
+
+  if (!delivery) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-cream px-4 text-center">
+        <Truck size={32} className="text-ink-200 mb-3" />
+        <p className="text-sm font-semibold text-ink">Delivery not found</p>
+        <Link href="/driver/dashboard" className="btn-primary mt-5 inline-flex">Back to dashboard</Link>
+      </div>
+    );
+  }
+
+  const seller = delivery.order.items[0]?.listing?.seller;
+  const sellerPhone = seller?.phone ?? "";
+  const sellerName  = seller?.businessName ?? "Seller";
+  const sellerAddr  = seller ? `Quarry / ${seller.lga}` : "";
+  const buyerPhone  = delivery.order.buyer?.phone ?? "";
 
   return (
     <div className="min-h-screen flex flex-col bg-cream">
@@ -81,7 +149,7 @@ export default function DriverDeliveryPage() {
           </Link>
           <div className="flex-1">
             <h1 className="text-base font-bold text-ink">Active delivery</h1>
-            <p className="text-xs text-ink-400 mt-0.5">{DELIVERY.id}</p>
+            <p className="text-xs text-ink-400 mt-0.5">{delivery.order.reference}</p>
           </div>
         </div>
       </header>
@@ -102,11 +170,13 @@ export default function DriverDeliveryPage() {
                 </div>
                 <div className="flex-1 pt-1">
                   <p className="text-xs text-ink-400">Pickup</p>
-                  <p className="text-sm font-bold text-ink">{DELIVERY.pickup.name}</p>
-                  <p className="text-xs text-ink-400 mt-0.5">{DELIVERY.pickup.address}</p>
-                  <a href={`tel:${DELIVERY.pickup.phone}`} className="inline-flex items-center gap-1 text-xs font-semibold text-river hover:underline mt-1">
-                    <Phone size={11} />Call seller
-                  </a>
+                  <p className="text-sm font-bold text-ink">{sellerName}</p>
+                  <p className="text-xs text-ink-400 mt-0.5">{sellerAddr}</p>
+                  {sellerPhone && (
+                    <a href={`tel:${sellerPhone}`} className="inline-flex items-center gap-1 text-xs font-semibold text-river hover:underline mt-1">
+                      <Phone size={11} />Call seller
+                    </a>
+                  )}
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -115,28 +185,32 @@ export default function DriverDeliveryPage() {
                 </div>
                 <div className="flex-1 pt-1">
                   <p className="text-xs text-ink-400">Delivery</p>
-                  <p className="text-sm font-bold text-ink">{DELIVERY.dropoff.address}</p>
-                  <p className="text-xs text-ink-400 mt-0.5">{DELIVERY.dropoff.landmark} · {DELIVERY.dropoff.lga}</p>
-                  <a href={`tel:${DELIVERY.dropoff.phone}`} className="inline-flex items-center gap-1 text-xs font-semibold text-river hover:underline mt-1">
-                    <Phone size={11} />Call buyer
-                  </a>
+                  <p className="text-sm font-bold text-ink">{delivery.order.deliveryAddress}</p>
+                  {delivery.order.deliveryLandmark && (
+                    <p className="text-xs text-ink-400 mt-0.5">{delivery.order.deliveryLandmark} &middot; {delivery.order.deliveryLga}</p>
+                  )}
+                  {buyerPhone && (
+                    <a href={`tel:${buyerPhone}`} className="inline-flex items-center gap-1 text-xs font-semibold text-river hover:underline mt-1">
+                      <Phone size={11} />Call buyer
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-ink-100 flex items-center justify-between gap-2">
               <div>
                 <p className="text-xs text-ink-400">Load</p>
-                <p className="text-sm font-bold text-ink">{DELIVERY.sand} · {DELIVERY.loads}</p>
+                <p className="text-sm font-bold text-ink">{sandLabel(delivery)}</p>
               </div>
               <div className="text-right">
                 <p className="text-xs text-ink-400">Your earnings</p>
-                <p className="text-base font-black text-success">{fmt(DELIVERY.earnings)}</p>
+                <p className="text-base font-black text-success">{fmt(Number(delivery.driverFee))}</p>
               </div>
             </div>
           </div>
 
-          {/* Code entry */}
-          {status === "delivered" && (
+          {/* Code entry — shown when ASSIGNED (not yet confirmed) */}
+          {["ASSIGNED", "IN_TRANSIT"].includes(delivery.status) && (
             <div className="card p-5 space-y-4">
               <div>
                 <p className="text-sm font-bold text-ink">Enter delivery code</p>
@@ -144,6 +218,7 @@ export default function DriverDeliveryPage() {
                   Ask the buyer for the 4-digit code from their SMS and enter it here.
                 </p>
               </div>
+              {error && <p className="text-xs text-danger font-semibold">{error}</p>}
               <div className="flex justify-center gap-3" onPaste={handlePaste}>
                 {code.map((d, i) => (
                   <input
@@ -168,21 +243,24 @@ export default function DriverDeliveryPage() {
               </div>
               <button
                 className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
-                disabled={!codeComplete}
-                onClick={() => codeComplete && setConfirmed(true)}
+                disabled={!codeComplete || submitting}
+                onClick={handleConfirm}
               >
-                Confirm and release payment
-                <ArrowRight size={16} className="ml-auto" />
+                {submitting ? <><Loader2 size={16} className="animate-spin" /> Confirming&hellip;</> : <>Confirm and release payment <ArrowRight size={16} className="ml-auto" /></>}
               </button>
             </div>
           )}
 
-          {/* On the way: arrived button */}
-          {status === "on_way" && (
-            <button className="btn-primary w-full" onClick={() => setStatus("delivered")}>
-              <CheckCircle2 size={18} />
-              I&apos;ve arrived at delivery site
-            </button>
+          {delivery.status === "DELIVERED" && (
+            <div className="card p-5 flex items-center gap-3">
+              <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 size={18} className="text-success" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-ink">Delivery completed</p>
+                <p className="text-xs text-ink-400 mt-0.5">Payment has been released.</p>
+              </div>
+            </div>
           )}
 
         </div>

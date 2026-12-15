@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Mountain, Waves, Layers, Info } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Mountain, Waves, Layers, Info, AlertCircle, Loader2 } from "lucide-react";
 
-export const metadata: Metadata = { title: "Add listing" };
-
-function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
+type SandType = "sharp" | "plaster" | "filling";
 
 const LGAS = [
   "Abakaliki","Afikpo North","Afikpo South","Ebonyi",
@@ -12,13 +13,52 @@ const LGAS = [
   "Izzi","Ohaukwu","Ohaozara","Onicha",
 ];
 
-const SAND_TYPES = [
+const SAND_TYPES: { value: SandType; label: string; igbo: string; Icon: typeof Mountain; hint: string }[] = [
   { value: "sharp",   label: "Sharp Sand",   igbo: "Nkume Oji", Icon: Mountain, hint: "Coarse, angular — concrete and block work." },
   { value: "plaster", label: "Plaster Sand", igbo: "Nkume Ede", Icon: Waves,    hint: "Fine-grained — plastering and rendering." },
   { value: "filling", label: "Filling Sand", igbo: "Nkume Olu", Icon: Layers,   hint: "Soft, loose — filling and levelling." },
 ];
 
 export default function NewListingPage() {
+  const router = useRouter();
+
+  const [sandType, setSandType]         = useState<SandType | "">("");
+  const [price5t,  setPrice5t]          = useState("");
+  const [price10t, setPrice10t]         = useState("");
+  const [minLoads, setMinLoads]         = useState("1");
+  const [description, setDescription]   = useState("");
+  const [deliveryLgas, setDeliveryLgas] = useState<string[]>([]);
+  const [submitting, setSubmitting]     = useState(false);
+  const [error, setError]               = useState("");
+
+  function toggleLga(lga: string) {
+    setDeliveryLgas((prev) =>
+      prev.includes(lga) ? prev.filter((l) => l !== lga) : [...prev, lga]
+    );
+  }
+
+  async function handleSubmit() {
+    if (!sandType || !price5t || !price10t || deliveryLgas.length === 0) {
+      setError("Please fill all required fields.");
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/seller/listings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sandType, price5t, price10t, minLoads, description, deliveryLgas }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Failed to create listing"); setSubmitting(false); return; }
+      router.push("/seller/listings");
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-cream">
       <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
@@ -36,6 +76,13 @@ export default function NewListingPage() {
       <main className="flex-1 px-4 py-4 pb-28">
         <div className="page-wrapper mx-auto space-y-5">
 
+          {error && (
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-danger-50 border border-danger-100">
+              <AlertCircle size={14} className="text-danger flex-shrink-0 mt-0.5" />
+              <p className="text-xs text-danger">{error}</p>
+            </div>
+          )}
+
           {/* Sand type */}
           <section>
             <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">Sand type</h2>
@@ -43,9 +90,11 @@ export default function NewListingPage() {
               {SAND_TYPES.map(({ value, label, igbo, Icon, hint }) => (
                 <label
                   key={value}
-                  className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 border-ink-100 bg-white cursor-pointer hover:border-river-200 has-[:checked]:border-river has-[:checked]:bg-river-50 transition-fast"
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border-2 cursor-pointer transition-fast ${
+                    sandType === value ? "border-river bg-river-50" : "border-ink-100 bg-white hover:border-river-200"
+                  }`}
                 >
-                  <input type="radio" name="sandType" value={value} className="accent-river flex-shrink-0" />
+                  <input type="radio" name="sandType" value={value} checked={sandType === value} onChange={() => setSandType(value)} className="accent-river flex-shrink-0" />
                   <div className="w-8 h-8 bg-river-50 rounded-lg flex items-center justify-center flex-shrink-0">
                     <Icon size={14} className="text-river" />
                   </div>
@@ -62,12 +111,15 @@ export default function NewListingPage() {
           <section>
             <h2 className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-2">Pricing</h2>
             <div className="space-y-3">
-              {[{ id: "p5t", label: "Price per 5-tonne load", ph: "21000" }, { id: "p10t", label: "Price per 10-tonne load", ph: "36000" }].map(({ id, label, ph }) => (
+              {[
+                { id: "p5t",  label: "Price per 5-tonne load",  ph: "21000", val: price5t,  set: setPrice5t  },
+                { id: "p10t", label: "Price per 10-tonne load", ph: "36000", val: price10t, set: setPrice10t },
+              ].map(({ id, label, ph, val, set }) => (
                 <div key={id}>
                   <label htmlFor={id} className="input-label">{label}</label>
                   <div className="flex items-center gap-2">
-                    <div className="flex items-center px-3 bg-white border border-ink-200 rounded-[0.625rem] text-sm font-bold text-ink-500 flex-shrink-0 select-none h-11">₦</div>
-                    <input id={id} type="number" inputMode="numeric" placeholder={ph} min={1000} step={500} className="input flex-1" />
+                    <div className="flex items-center px-3 bg-white border border-ink-200 rounded-[0.625rem] text-sm font-bold text-ink-500 flex-shrink-0 select-none h-11">{"₦"}</div>
+                    <input id={id} type="number" inputMode="numeric" placeholder={ph} min={1000} step={500} value={val} onChange={(e) => set(e.target.value)} className="input flex-1" />
                   </div>
                 </div>
               ))}
@@ -81,7 +133,7 @@ export default function NewListingPage() {
           {/* Minimum order */}
           <section>
             <label htmlFor="minOrder" className="input-label">Minimum order (loads)</label>
-            <select id="minOrder" className="input text-ink bg-white" defaultValue="1">
+            <select id="minOrder" className="input text-ink bg-white" value={minLoads} onChange={(e) => setMinLoads(e.target.value)}>
               {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} load{n > 1 ? "s" : ""}</option>)}
             </select>
           </section>
@@ -92,8 +144,8 @@ export default function NewListingPage() {
             <p className="text-xs text-ink-400 mb-2">Select every LGA you can deliver to.</p>
             <div className="grid grid-cols-2 gap-1.5">
               {LGAS.map((lga) => (
-                <label key={lga} className="flex items-center gap-2 px-2.5 py-2 bg-white rounded-lg border border-ink-100 cursor-pointer hover:border-river hover:bg-river-50/30 transition-fast">
-                  <input type="checkbox" name="lgas" value={lga} className="w-3.5 h-3.5 accent-river flex-shrink-0" />
+                <label key={lga} className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border cursor-pointer transition-fast ${deliveryLgas.includes(lga) ? "border-river bg-river-50" : "bg-white border-ink-100 hover:border-river"}`}>
+                  <input type="checkbox" name="lgas" value={lga} checked={deliveryLgas.includes(lga)} onChange={() => toggleLga(lga)} className="w-3.5 h-3.5 accent-river flex-shrink-0" />
                   <span className="text-xs font-semibold text-ink">{lga}</span>
                 </label>
               ))}
@@ -103,7 +155,7 @@ export default function NewListingPage() {
           {/* Description */}
           <section>
             <label htmlFor="desc" className="input-label">Description <span className="font-normal text-ink-400">(optional)</span></label>
-            <textarea id="desc" rows={3} className="input h-auto py-2.5 leading-relaxed resize-none" placeholder="Describe your sand quality, sourcing, or any other detail&hellip;" />
+            <textarea id="desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="input h-auto py-2.5 leading-relaxed resize-none" placeholder="Describe your sand quality, sourcing, or any other detail&hellip;" />
           </section>
 
         </div>
@@ -112,7 +164,13 @@ export default function NewListingPage() {
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-ink-200/60 px-4 py-4">
         <div className="page-wrapper mx-auto flex gap-3">
           <Link href="/seller/listings" className="h-12 px-5 flex items-center justify-center border border-ink-200 text-ink-600 font-semibold rounded-2xl hover:bg-ink-50 transition-fast text-sm flex-shrink-0">Cancel</Link>
-          <button className="btn-primary flex-1">Add listing <ArrowRight size={18} className="ml-auto" /></button>
+          <button
+            onClick={handleSubmit}
+            disabled={submitting}
+            className="btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {submitting ? <><Loader2 size={16} className="animate-spin" /> Saving&hellip;</> : <>Add listing <ArrowRight size={18} className="ml-auto" /></>}
+          </button>
         </div>
       </div>
     </div>
