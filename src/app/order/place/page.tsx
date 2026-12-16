@@ -1,6 +1,5 @@
-"use client";
+﻿"use client";
 
-export const dynamic = "force-dynamic";
 
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -22,7 +21,7 @@ const LGAS = [
   "Izzi","Ohaukwu","Ohaozara","Onicha",
 ];
 
-function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
+function fmt(n: number) { return "â‚¦" + n.toLocaleString("en-NG"); }
 
 export default function PlaceOrderPage() {
   const router = useRouter();

@@ -1,13 +1,12 @@
-"use client";
+﻿"use client";
 
-export const dynamic = "force-dynamic";
 
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Truck, MapPin, Package, CheckCircle2, ArrowRight, Phone, Loader2 } from "lucide-react";
 
-function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
+function fmt(n: number) { return "â‚¦" + n.toLocaleString("en-NG"); }
 
 type DeliveryData = {
   id: string;
@@ -24,11 +23,11 @@ type DeliveryData = {
 };
 
 function sandLabel(d: DeliveryData): string {
-  if (!d.order.items?.length) return "—";
+  if (!d.order.items?.length) return "â€”";
   const type = d.order.items[0]?.listing?.sandType ?? "";
   const labels: Record<string, string> = { SHARP: "Sharp Sand", PLASTER: "Plaster Sand", FILLING: "Filling Sand" };
-  const loads = d.order.items.map((i) => `${i.quantity}×${i.loadType}`).join(" + ");
-  return `${labels[type] ?? type} · ${loads}`;
+  const loads = d.order.items.map((i) => `${i.quantity}Ã—${i.loadType}`).join(" + ");
+  return `${labels[type] ?? type} Â· ${loads}`;
 }
 
 export default function DriverDeliveryPage() {
@@ -211,7 +210,7 @@ export default function DriverDeliveryPage() {
             </div>
           </div>
 
-          {/* Code entry — shown when ASSIGNED (not yet confirmed) */}
+          {/* Code entry â€” shown when ASSIGNED (not yet confirmed) */}
           {["ASSIGNED", "IN_TRANSIT"].includes(delivery.status) && (
             <div className="card p-5 space-y-4">
               <div>

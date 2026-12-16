@@ -1,6 +1,5 @@
-"use client";
+﻿"use client";
 
-export const dynamic = "force-dynamic";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -10,7 +9,7 @@ import {
   Phone, ArrowLeft, Loader2, PartyPopper
 } from "lucide-react";
 
-function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
+function fmt(n: number) { return "â‚¦" + n.toLocaleString("en-NG"); }
 
 type OrderStatus = "PENDING" | "PAID" | "ACCEPTED" | "ASSIGNED" | "IN_TRANSIT" | "DELIVERED" | "COMPLETED" | "CANCELLED" | "DISPUTED";
 
@@ -71,7 +70,7 @@ export default function OrderTrackPage() {
   const currentStep = stepIndex(order.status);
   const seller = order.items[0]?.listing?.seller;
   const sandLabel = SAND[order.items[0]?.listing?.sandType ?? ""] ?? "";
-  const loadsLabel = order.items.map((i) => `${i.quantity}×${i.loadType}`).join(" + ");
+  const loadsLabel = order.items.map((i) => `${i.quantity}Ã—${i.loadType}`).join(" + ");
   const isDelivered = ["DELIVERED", "COMPLETED"].includes(order.status);
 
   return (
@@ -150,7 +149,7 @@ export default function OrderTrackPage() {
             </div>
           </div>
 
-          {/* Confirm code — shown when driver is assigned */}
+          {/* Confirm code â€” shown when driver is assigned */}
           {order.delivery && !isDelivered && (
             <div className="card p-5 space-y-3">
               <div>

@@ -1,6 +1,5 @@
-"use client";
+﻿"use client";
 
-export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { ArrowLeft, MessageSquare, ArrowRight, RotateCcw } from "lucide-react";
@@ -154,7 +153,7 @@ function OtpForm() {
             disabled={!filled || loading}
             className="btn-primary w-full mt-6"
           >
-            {loading ? "Verifying…" : "Sign in to Driver Portal"}
+            {loading ? "Verifyingâ€¦" : "Sign in to Driver Portal"}
             {!loading && <ArrowRight size={20} className="ml-auto" />}
           </button>
 
