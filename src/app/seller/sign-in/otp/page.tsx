@@ -1,5 +1,7 @@
 "use client";
 
+export const dynamic = "force-dynamic";
+
 import Link from "next/link";
 import { ArrowLeft, MessageSquare, ArrowRight, RotateCcw } from "lucide-react";
 import { useRef, useState, useEffect, Suspense } from "react";
