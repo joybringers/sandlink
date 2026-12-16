@@ -28,7 +28,7 @@ type Order = {
   items: { listing: { sandType: string; seller: { businessName: string; phone: string } }; loadType: string; quantity: number }[];
   delivery?: {
     confirmCode: string; driverFee: number;
-    driver: { name: string; phone: string };
+    driver: { fullName: string; phone: string };
   };
 };
 
@@ -208,7 +208,7 @@ export default function OrderTrackPage() {
                       <Truck size={14} className="text-ink-400" />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-ink">{order.delivery.driver.name}</p>
+                      <p className="text-xs font-bold text-ink">{order.delivery.driver.fullName}</p>
                       <p className="text-xs text-ink-400">Driver</p>
                     </div>
                   </div>

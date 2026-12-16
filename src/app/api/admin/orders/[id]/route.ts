@@ -21,7 +21,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       },
       payment: true,
       delivery: {
-        include: { driver: { select: { name: true, phone: true } } },
+        include: { driver: { select: { fullName: true, phone: true } } },
       },
     },
   });

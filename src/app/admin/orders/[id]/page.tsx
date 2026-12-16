@@ -26,14 +26,14 @@ const STATUS_CFG: Record<OrderStatus, { label: string; badge: string; Icon: type
 
 const SAND: Record<string, string> = { SHARP: "Sharp Sand", PLASTER: "Plaster Sand", FILLING: "Filling Sand" };
 
-type Driver = { id: string; name: string; phone: string };
+type Driver = { id: string; fullName: string; phone: string };
 type Order = {
   id: string; reference: string; status: OrderStatus; totalAmount: number;
   deliveryAddress: string; deliveryLga: string; deliveryLandmark?: string; createdAt: string;
   buyer: { phone: string };
   items: { id: string; loadType: string; quantity: number; unitPrice: number; listing: { sandType: string; seller: { businessName: string; phone: string } } }[];
   payment?: { status: string };
-  delivery?: { driverFee: number; confirmCode: string; driver: { name: string; phone: string } };
+  delivery?: { driverFee: number; confirmCode: string; driver: { fullName: string; phone: string } };
 };
 
 export default function AdminOrderDetailPage() {
@@ -197,7 +197,7 @@ export default function AdminOrderDetailPage() {
                 <Truck size={18} className="text-river" />
               </div>
               <div className="flex-1">
-                <p className="text-sm font-bold text-ink">{order.delivery.driver.name}</p>
+                <p className="text-sm font-bold text-ink">{order.delivery.driver.fullName}</p>
                 <a href={`tel:${order.delivery.driver.phone}`} className="text-xs text-river hover:underline flex items-center gap-1 mt-0.5">
                   <Phone size={10} />{order.delivery.driver.phone}
                 </a>
@@ -236,7 +236,7 @@ export default function AdminOrderDetailPage() {
                 : (
                   <select className="input text-ink bg-white" value={driverId} onChange={(e) => setDriverId(e.target.value)}>
                     <option value="">Select driver&hellip;</option>
-                    {drivers.map((d) => <option key={d.id} value={d.id}>{d.name} &middot; {d.phone}</option>)}
+                    {drivers.map((d) => <option key={d.id} value={d.id}>{d.fullName} &middot; {d.phone}</option>)}
                   </select>
                 )
               }
