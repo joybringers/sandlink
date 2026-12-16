@@ -1,102 +1,146 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useParams, useSearchParams } from "next/navigation";
 import {
-  Package, Truck, CheckCircle2, AlertTriangle,
-  Phone, ArrowRight, ArrowLeft
+  Package, Truck, CheckCircle2, Clock,
+  Phone, ArrowLeft, Loader2, PartyPopper
 } from "lucide-react";
 
 function fmt(n: number) { return "₦" + n.toLocaleString("en-NG"); }
 
-type OrderStatus = "placed" | "accepted" | "on_way" | "delivered" | "done";
+type OrderStatus = "PENDING" | "PAID" | "ACCEPTED" | "ASSIGNED" | "IN_TRANSIT" | "DELIVERED" | "COMPLETED" | "CANCELLED" | "DISPUTED";
 
-const STEPS: { key: OrderStatus; label: string; sub: string }[] = [
-  { key: "placed",    label: "Order placed",    sub: "Waiting for seller to accept" },
-  { key: "accepted",  label: "Seller accepted",  sub: "Driver being assigned" },
-  { key: "on_way",    label: "On the way",        sub: "Driver is heading to you" },
-  { key: "delivered", label: "Arrived",           sub: "Confirm delivery with your code" },
-  { key: "done",      label: "Completed",         sub: "Delivery confirmed" },
+type Step = { key: OrderStatus[]; label: string; sub: string; Icon: typeof Clock };
+const STEPS: Step[] = [
+  { key: ["PAID"],                                label: "Order placed",   sub: "Waiting for seller to confirm",      Icon: Package      },
+  { key: ["ACCEPTED"],                            label: "Accepted",       sub: "Driver being assigned",              Icon: CheckCircle2 },
+  { key: ["ASSIGNED", "IN_TRANSIT"],              label: "On the way",     sub: "Driver is heading to you",           Icon: Truck        },
+  { key: ["DELIVERED", "COMPLETED"],              label: "Delivered",      sub: "Delivery confirmed",                 Icon: CheckCircle2 },
 ];
 
-const ORDER = {
-  id: "SL-2026-00831",
-  status: "delivered" as OrderStatus,
-  sand: "Sharp Sand",
-  loads: "2 × 5T",
-  total: 42000,
-  slot: "19 Nov · AM",
-  seller: { name: "Obinna Sand Supplies", phone: "+234 801 XXX XXXX" },
-  driver: { name: "Chukwuemeka Eze", phone: "+234 803 XXX XXXX", plate: "KLA 234 EBY" },
+const SAND: Record<string, string> = { SHARP: "Sharp Sand", PLASTER: "Plaster Sand", FILLING: "Filling Sand" };
+
+type Order = {
+  id: string; reference: string; status: OrderStatus; totalAmount: number;
+  deliveryAddress: string; deliveryLga: string; createdAt: string;
+  items: { listing: { sandType: string; seller: { businessName: string; phone: string } }; loadType: string; quantity: number }[];
+  delivery?: {
+    confirmCode: string; driverFee: number;
+    driver: { name: string; phone: string };
+  };
 };
 
-export default function TrackOrderPage() {
-  const currentIdx = STEPS.findIndex((s) => s.key === ORDER.status);
-  const [code, setCode]           = useState(["", "", "", ""]);
-  const [confirmed, setConfirmed] = useState(false);
-  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+function stepIndex(status: OrderStatus): number {
+  return STEPS.findIndex((s) => s.key.includes(status));
+}
 
-  function handleInput(i: number, val: string) {
-    const digit = val.replace(/\D/, "").slice(-1);
-    const next = [...code]; next[i] = digit; setCode(next);
-    if (digit && i < 3) inputs.current[i + 1]?.focus();
-  }
-  function handleKeyDown(i: number, e: React.KeyboardEvent) {
-    if (e.key === "Backspace" && !code[i] && i > 0) inputs.current[i - 1]?.focus();
-  }
+export default function OrderTrackPage() {
+  const { id }      = useParams<{ id: string }>();
+  const search      = useSearchParams();
+  const justPaid    = search.get("paid") === "1";
 
-  const displayStatus: OrderStatus = confirmed ? "done" : ORDER.status;
-  const displayIdx = STEPS.findIndex((s) => s.key === displayStatus);
-  const codeComplete = code.every((d) => d !== "");
+  const [order, setOrder]   = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`/api/orders/${id}`)
+      .then((r) => r.json())
+      .then((d) => { if (d.order) setOrder(d.order); })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) return (
+    <div className="min-h-screen flex items-center justify-center bg-cream">
+      <Loader2 size={28} className="animate-spin text-river" />
+    </div>
+  );
+
+  if (!order) return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-cream gap-3 px-4">
+      <Package size={28} className="text-ink-200" />
+      <p className="text-sm font-semibold text-ink">Order not found</p>
+      <Link href="/" className="btn-primary inline-flex">Go home</Link>
+    </div>
+  );
+
+  const currentStep = stepIndex(order.status);
+  const seller = order.items[0]?.listing?.seller;
+  const sandLabel = SAND[order.items[0]?.listing?.sandType ?? ""] ?? "";
+  const loadsLabel = order.items.map((i) => `${i.quantity}×${i.loadType}`).join(" + ");
+  const isDelivered = ["DELIVERED", "COMPLETED"].includes(order.status);
 
   return (
     <div className="min-h-screen flex flex-col bg-cream">
+
       <header className="sticky top-0 z-40 bg-white border-b border-ink-200/40">
         <div className="page-wrapper flex items-center gap-3 h-16">
-          <Link href="/orders" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
+          <Link href="/" className="flex items-center gap-1.5 text-river font-semibold -ml-1 h-10 px-2 rounded-xl hover:bg-river-50 transition-fast">
             <ArrowLeft size={20} />
-            <span className="hidden sm:block text-sm">My orders</span>
           </Link>
           <div className="flex-1">
-            <h1 className="text-sm font-bold text-ink truncate">Track order</h1>
-            <p className="text-xs text-ink-400">{ORDER.id}</p>
+            <h1 className="text-base font-bold text-ink">Track order</h1>
+            <p className="text-xs text-ink-400 mt-0.5">{order.reference}</p>
           </div>
         </div>
       </header>
 
       <main className="flex-1 px-4 py-5 pb-16">
-        <div className="page-wrapper mx-auto space-y-5">
+        <div className="page-wrapper max-w-lg mx-auto space-y-5">
 
-          {/* Completion banner */}
-          {confirmed && (
-            <div className="flex items-center gap-3 p-4 rounded-2xl bg-green-50 border border-green-200">
-              <CheckCircle2 size={18} className="text-success flex-shrink-0" />
-              <p className="text-sm font-bold text-ink">Delivery confirmed. Payment released to seller.</p>
+          {/* Paid banner */}
+          {justPaid && !isDelivered && (
+            <div className="flex items-center gap-3 p-4 rounded-2xl bg-green-50 border border-green-100">
+              <PartyPopper size={18} className="text-success flex-shrink-0" />
+              <div>
+                <p className="text-sm font-bold text-ink">Payment confirmed</p>
+                <p className="text-xs text-ink-400 mt-0.5">Your order is now live. The seller will confirm it shortly.</p>
+              </div>
             </div>
           )}
 
-          {/* Step tracker */}
+          {/* Summary card */}
           <div className="card p-5">
-            <div className="space-y-1">
-              {STEPS.map((s, i) => {
-                const done    = i < displayIdx;
-                const active  = i === displayIdx;
-                const pending = i > displayIdx;
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs text-ink-400 font-semibold uppercase tracking-wider">Your order</p>
+                <p className="text-sm font-bold text-ink mt-1">{sandLabel} &middot; {loadsLabel}</p>
+                <p className="text-xs text-ink-400 mt-0.5">{order.deliveryAddress} &middot; {order.deliveryLga}</p>
+              </div>
+              <div className="text-right flex-shrink-0">
+                <p className="text-xs text-ink-400">Total paid</p>
+                <p className="text-base font-black text-ink">{fmt(Number(order.totalAmount))}</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Timeline */}
+          <div className="card p-5">
+            <p className="text-xs font-semibold text-ink-400 uppercase tracking-wider mb-4">Status</p>
+            <div className="space-y-0">
+              {STEPS.map((step, i) => {
+                const done    = currentStep > i;
+                const active  = currentStep === i;
+                const Icon    = step.Icon;
+                const isLast  = i === STEPS.length - 1;
                 return (
-                  <div key={s.key} className="flex items-start gap-3">
+                  <div key={i} className="flex items-stretch gap-3">
                     <div className="flex flex-col items-center">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-fast ${done ? "bg-success" : active ? "bg-river" : "bg-ink-100"}`}>
-                        {done  ? <CheckCircle2 size={15} className="text-white" /> :
-                         active ? <div className="w-3 h-3 rounded-full bg-white" /> :
-                         <div className="w-2.5 h-2.5 rounded-full bg-ink-300" />}
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 z-10 ${
+                        done || active ? "bg-river" : "bg-ink-100"
+                      }`}>
+                        <Icon size={14} className={done || active ? "text-white" : "text-ink-300"} />
                       </div>
-                      {i < STEPS.length - 1 && (
-                        <div className={`w-0.5 h-6 mt-0.5 ${done ? "bg-success" : "bg-ink-100"}`} />
-                      )}
+                      {!isLast && <div className={`w-0.5 flex-1 my-1 ${done ? "bg-river" : "bg-ink-100"}`} />}
                     </div>
-                    <div className="flex-1 pt-1 pb-3">
-                      <p className={`text-sm font-bold ${pending ? "text-ink-300" : "text-ink"}`}>{s.label}</p>
-                      {active && <p className="text-xs text-ink-400 mt-0.5">{s.sub}</p>}
+                    <div className={`flex-1 pb-5 ${isLast ? "" : ""}`}>
+                      <p className={`text-sm font-bold leading-tight ${done || active ? "text-ink" : "text-ink-300"}`}>
+                        {step.label}
+                        {active && <span className="ml-2 inline-block w-1.5 h-1.5 rounded-full bg-river animate-pulse align-middle" />}
+                      </p>
+                      {(done || active) && <p className="text-xs text-ink-400 mt-0.5">{step.sub}</p>}
                     </div>
                   </div>
                 );
@@ -104,92 +148,76 @@ export default function TrackOrderPage() {
             </div>
           </div>
 
-          {/* 4-digit delivery confirmation */}
-          {ORDER.status === "delivered" && !confirmed && (
-            <div className="card p-5 space-y-4">
+          {/* Confirm code — shown when driver is assigned */}
+          {order.delivery && !isDelivered && (
+            <div className="card p-5 space-y-3">
               <div>
-                <p className="text-sm font-bold text-ink">Confirm your delivery</p>
+                <p className="text-sm font-bold text-ink">Your delivery code</p>
                 <p className="text-xs text-ink-500 mt-1 leading-relaxed">
-                  Enter the 4-digit code from your SMS to confirm delivery and release payment to the seller.
+                  Give this 4-digit code to the driver when your sand arrives to confirm delivery.
                 </p>
               </div>
               <div className="flex justify-center gap-3">
-                {code.map((d, i) => (
-                  <input
-                    key={i}
-                    ref={(el) => { inputs.current[i] = el; }}
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={1}
-                    value={d}
-                    placeholder="—"
-                    onChange={(e) => handleInput(i, e.target.value)}
-                    onKeyDown={(e) => handleKeyDown(i, e)}
-                    className={`w-14 h-14 text-center text-xl font-black rounded-2xl border-2 outline-none transition-fast bg-white
-                      ${d ? "border-river text-river" : "border-ink-200 text-ink-300"}
-                      focus:border-river focus:ring-4 focus:ring-river-100`}
-                  />
+                {order.delivery.confirmCode.split("").map((d, i) => (
+                  <div key={i} className="w-14 h-14 bg-river-50 border-2 border-river rounded-2xl flex items-center justify-center text-xl font-black text-river">
+                    {d}
+                  </div>
                 ))}
               </div>
-              <button
-                className="btn-primary w-full disabled:opacity-40 disabled:cursor-not-allowed"
-                disabled={!codeComplete}
-                onClick={() => codeComplete && setConfirmed(true)}
-              >
-                Confirm delivery
-                <ArrowRight size={16} className="ml-auto" />
-              </button>
             </div>
           )}
 
-          {/* Order summary */}
-          <div className="card p-4 space-y-2 text-sm">
-            <div className="flex justify-between gap-2"><span className="text-ink-400">Sand</span><span className="font-semibold text-ink">{ORDER.sand}</span></div>
-            <div className="flex justify-between gap-2"><span className="text-ink-400">Quantity</span><span className="font-semibold text-ink">{ORDER.loads}</span></div>
-            <div className="flex justify-between gap-2"><span className="text-ink-400">Slot</span><span className="font-semibold text-ink">{ORDER.slot}</span></div>
-            <div className="flex justify-between gap-2 pt-2 border-t border-ink-100"><span className="font-semibold text-ink">Total paid</span><span className="font-black text-river">{fmt(ORDER.total)}</span></div>
-          </div>
-
-          {/* Seller / driver */}
-          {(ORDER.status === "on_way" || ORDER.status === "delivered" || confirmed) && (
-            <div className="card overflow-hidden">
-              <div className="px-5 py-3.5 flex items-center gap-4 border-b border-ink-100">
-                <Package size={15} className="text-river flex-shrink-0" />
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-ink">{ORDER.seller.name}</p>
-                  <p className="text-xs text-ink-400 mt-0.5">Seller</p>
-                </div>
-                <a href={`tel:${ORDER.seller.phone}`} className="text-sm font-semibold text-river hover:underline flex items-center gap-1">
-                  <Phone size={13} />Call
-                </a>
+          {/* Completed message */}
+          {isDelivered && (
+            <div className="card p-5 text-center space-y-3">
+              <div className="w-14 h-14 bg-green-50 rounded-full flex items-center justify-center mx-auto">
+                <CheckCircle2 size={28} className="text-success" />
               </div>
-              <div className="px-5 py-3.5 flex items-center gap-4">
-                <Truck size={15} className="text-ink-400 flex-shrink-0" />
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-ink">{ORDER.driver.name}</p>
-                  <p className="text-xs text-ink-400 mt-0.5">{ORDER.driver.plate}</p>
-                </div>
-                <a href={`tel:${ORDER.driver.phone}`} className="text-sm font-semibold text-river hover:underline flex items-center gap-1">
-                  <Phone size={13} />Call
-                </a>
+              <div>
+                <p className="text-base font-bold text-ink">Delivery complete</p>
+                <p className="text-xs text-ink-400 mt-1">Your sand has been delivered. Thank you for using SandLink.</p>
               </div>
+              <Link href="/" className="btn-primary inline-flex">Order again</Link>
             </div>
           )}
 
-          {/* Problem link */}
-          {!confirmed && (ORDER.status === "delivered" || ORDER.status === "on_way") && (
-            <Link href="/dispute/new" className="flex items-center gap-2 justify-center text-sm font-semibold text-ink-400 hover:text-danger transition-fast py-1">
-              <AlertTriangle size={14} />
-              Problem with this order?
-            </Link>
-          )}
-
-          {/* View receipt */}
-          {confirmed && (
-            <Link href={`/order/${ORDER.id}`} className="btn-primary inline-flex w-full justify-center">
-              View receipt
-              <ArrowRight size={16} className="ml-auto" />
-            </Link>
+          {/* Seller & driver contacts */}
+          {(seller || order.delivery?.driver) && (
+            <div className="card p-5 space-y-3">
+              <p className="text-xs font-semibold text-ink-400 uppercase tracking-wider">Contacts</p>
+              {seller && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-river-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Package size={14} className="text-river" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-ink">{seller.businessName}</p>
+                      <p className="text-xs text-ink-400">Seller</p>
+                    </div>
+                  </div>
+                  <a href={`tel:${seller.phone}`} className="flex items-center gap-1.5 h-9 px-3 bg-river-50 text-river text-xs font-semibold rounded-xl hover:bg-river-100 transition-fast">
+                    <Phone size={13} />Call
+                  </a>
+                </div>
+              )}
+              {order.delivery?.driver && (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-ink-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Truck size={14} className="text-ink-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-ink">{order.delivery.driver.name}</p>
+                      <p className="text-xs text-ink-400">Driver</p>
+                    </div>
+                  </div>
+                  <a href={`tel:${order.delivery.driver.phone}`} className="flex items-center gap-1.5 h-9 px-3 bg-river-50 text-river text-xs font-semibold rounded-xl hover:bg-river-100 transition-fast">
+                    <Phone size={13} />Call
+                  </a>
+                </div>
+              )}
+            </div>
           )}
 
         </div>
