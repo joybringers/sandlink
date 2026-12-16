@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
@@ -38,77 +38,105 @@ export default function BuyerSignInPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-cream">
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12"
+      style={{ background: "linear-gradient(135deg, #EEF4FB 0%, #FBF6EC 100%)" }}>
 
-      {/* River header */}
-      <div className="bg-river pt-14 pb-10">
-        <div className="page-wrapper mx-auto text-center">
-          <div className="flex justify-center mb-4">
+      {/* Card */}
+      <div className="w-full max-w-sm bg-white rounded-3xl shadow-lg shadow-ink/5 border border-ink-100 overflow-hidden">
+
+        {/* Card header */}
+        <div className="bg-river px-8 pt-10 pb-8 text-center">
+          <div className="flex justify-center mb-5">
             <Logo variant="light" size="md" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Sign in to SandLink</h1>
-          <p className="text-river-100 mt-1 text-sm">Order and track your sand deliveries</p>
+          <h1 className="text-xl font-bold text-white leading-tight">Welcome to SandLink</h1>
+          <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.7)" }}>
+            Order and track your sand deliveries
+          </p>
         </div>
-      </div>
 
-      <main className="flex-1 py-8">
-        <div className="page-wrapper mx-auto space-y-6">
+        {/* Form body */}
+        <div className="px-8 py-8">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-6">
-            {/* Phone number */}
-            <div>
-              <label htmlFor="phone" className="input-label">Your phone number</label>
-              <div className="flex items-stretch gap-2">
-                <div className="flex items-center px-4 bg-white border border-ink-200 rounded-2xl text-sm font-semibold text-ink flex-shrink-0 select-none h-11">
+            <div className="space-y-1.5">
+              <label htmlFor="phone" className="block text-xs font-semibold text-ink-500 uppercase tracking-wider">
+                Phone number
+              </label>
+              <div className="flex items-stretch rounded-2xl border-2 border-ink-200 overflow-hidden focus-within:border-river transition-colors bg-white">
+                <span className="flex items-center px-4 text-sm font-bold text-ink bg-ink-50 border-r border-ink-200 select-none flex-shrink-0">
                   +234
-                </div>
+                </span>
                 <input
                   id="phone"
                   type="tel"
                   inputMode="tel"
-                  placeholder="800 000 0000"
-                  className="input flex-1"
+                  placeholder="803 000 0000"
                   autoComplete="tel"
                   value={phone}
                   onChange={(e) => { setPhone(e.target.value); setError(""); }}
+                  className="flex-1 px-4 py-3 text-sm text-ink placeholder:text-ink-300 outline-none bg-white"
                 />
               </div>
-              {error && <p className="text-xs text-error mt-2">{error}</p>}
-              {!error && (
-                <p className="text-xs text-ink-400 mt-2">
-                  We will send a 4-digit code to verify your number.
-                </p>
+              {error ? (
+                <p className="text-xs text-error font-medium">{error}</p>
+              ) : (
+                <p className="text-xs text-ink-400">We will send a 4-digit verification code.</p>
               )}
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? "Sending code…" : "Get verification code"}
-              {!loading && <ArrowRight size={18} className="ml-auto" />}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl text-sm font-bold text-white transition-all disabled:opacity-60"
+              style={{ background: loading ? "#2a6fad" : "var(--color-river)" }}
+            >
+              {loading ? (
+                <><Loader2 size={16} className="animate-spin" /> Sending code&hellip;</>
+              ) : (
+                <>Get verification code <ArrowRight size={16} /></>
+              )}
             </button>
+
           </form>
 
-          {/* Role links */}
-          <div className="text-center space-y-3 pt-4 border-t border-ink-100">
-            <p className="text-sm text-ink-500">
-              Selling sand?{" "}
-              <Link href="/seller/sign-in" className="text-river font-semibold hover:underline">
-                Seller sign in
-              </Link>
-            </p>
-            <p className="text-sm text-ink-500">
-              Delivering sand?{" "}
-              <Link href="/driver/sign-in" className="text-river font-semibold hover:underline">
-                Driver sign in
-              </Link>
-            </p>
+          {/* Divider */}
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-px bg-ink-100" />
+            <span className="text-xs text-ink-300 font-medium">or sign in as</span>
+            <div className="flex-1 h-px bg-ink-100" />
           </div>
 
-          <p className="text-center text-xs text-ink-400 pb-4">
-            New to SandLink? Just enter your number and we will create your account automatically.
-          </p>
-
+          {/* Role links */}
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href="/seller/sign-in"
+              className="flex items-center justify-center py-2.5 px-4 rounded-2xl border-2 border-ink-200 text-xs font-semibold text-ink-500 hover:border-river hover:text-river transition-all text-center"
+            >
+              Seller
+            </Link>
+            <Link
+              href="/driver/sign-in"
+              className="flex items-center justify-center py-2.5 px-4 rounded-2xl border-2 border-ink-200 text-xs font-semibold text-ink-500 hover:border-river hover:text-river transition-all text-center"
+            >
+              Driver
+            </Link>
+          </div>
         </div>
-      </main>
+
+        {/* Footer note */}
+        <div className="px-8 pb-7 text-center">
+          <p className="text-xs text-ink-400 leading-relaxed">
+            New here? Just enter your number — we will create your account automatically.
+          </p>
+        </div>
+
+      </div>
+
+      {/* Below-card link */}
+      <Link href="/" className="mt-6 text-xs text-ink-400 hover:text-river transition-colors">
+        Back to marketplace
+      </Link>
 
     </div>
   );
