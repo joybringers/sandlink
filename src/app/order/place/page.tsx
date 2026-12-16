@@ -3,7 +3,7 @@
 export const dynamic = "force-dynamic";
 
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Mountain, Waves, Layers, Shield, Loader2, AlertCircle } from "lucide-react";
@@ -25,7 +25,7 @@ const LGAS = [
 
 function fmt(n: number) { return "â‚¦" + n.toLocaleString("en-NG"); }
 
-export default function PlaceOrderPage() {
+function PlaceOrderContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const listingId = searchParams.get("listingId");
@@ -281,5 +281,13 @@ export default function PlaceOrderPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PlaceOrderPage() {
+  return (
+    <Suspense>
+      <PlaceOrderContent />
+    </Suspense>
   );
 }

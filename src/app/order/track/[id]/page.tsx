@@ -3,7 +3,7 @@
 export const dynamic = "force-dynamic";
 
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
@@ -39,7 +39,7 @@ function stepIndex(status: OrderStatus): number {
   return STEPS.findIndex((s) => s.key.includes(status));
 }
 
-export default function OrderTrackPage() {
+function OrderTrackContent() {
   const { id }      = useParams<{ id: string }>();
   const search      = useSearchParams();
   const justPaid    = search.get("paid") === "1";
@@ -226,5 +226,13 @@ export default function OrderTrackPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function OrderTrackPage() {
+  return (
+    <Suspense>
+      <OrderTrackContent />
+    </Suspense>
   );
 }
