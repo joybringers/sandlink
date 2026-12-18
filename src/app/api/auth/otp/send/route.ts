@@ -14,8 +14,19 @@ export async function POST(req: NextRequest) {
     const code = generateOtp();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 min
 
-    await db.otpCode.create({ data: { phone, code, expiresAt } });
-    await sendOtpSms(phone, code);
+    try {
+      await db.otpCode.create({ data: { phone, code, expiresAt } });
+    } catch (err) {
+      console.error("[otp/send] database error", err);
+      return NextResponse.json({ error: "Could not save your code (database error). Try again." }, { status: 500 });
+    }
+
+    try {
+      await sendOtpSms(phone, code);
+    } catch (err) {
+      console.error("[otp/send] sms error", err);
+      return NextResponse.json({ error: "Could not send the SMS (SMS provider error). Try again." }, { status: 502 });
+    }
 
     return NextResponse.json({ success: true });
   } catch (err) {
