@@ -15,7 +15,7 @@ export async function sendOtpSms(phone: string, code: string): Promise<void> {
   }
 
   // Normalise to international format without leading +
-  const to = phone.startsWith("0") ? "234" + phone.slice(1) : phone.replace(/^\+/, "");
+  const to = "234" + phone.replace(/\D/g, "").slice(-10);
 
   const baseUrl = (process.env.TERMII_BASE_URL ?? "https://api.ng.termii.com").replace(/\/+$/, "");
 
