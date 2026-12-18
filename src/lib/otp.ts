@@ -27,7 +27,7 @@ export async function sendOtpSms(phone: string, code: string): Promise<void> {
       from: senderId,
       sms: `Your SandLink code is ${code}. It expires in 10 minutes. Do not share it.`,
       type: "plain",
-      channel: "generic",
+      channel: process.env.TERMII_CHANNEL ?? "generic",
       api_key: apiKey,
     }),
   });
